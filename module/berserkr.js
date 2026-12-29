@@ -34,6 +34,11 @@ export function limiteRunas(astucia, rolagemD4) {
   return Math.max(0, (Number(astucia) || 0) + (Number(rolagemD4) || 0));
 }
 
+/** Tipo válido de ChatMessage no Foundry 14 (string, nunca número). */
+export function tipoChat(roll = null) {
+  return roll ? "roll" : "base";
+}
+
 async function cartaoChat(actor, titulo, corpo, roll = null) {
   const dados = {
     user: game.user.id,
@@ -41,7 +46,7 @@ async function cartaoChat(actor, titulo, corpo, roll = null) {
     content: `<div class="berserkr-card"><div class="berserkr-card-runes">ᚱ ᚨ ᚷ ᚾ ᚨ ᚱ ᛟ ᚲ</div>
       <h3>${esc(titulo)}</h3>${corpo}</div>`,
     rolls: roll ? [roll] : [],
-    type: CONST.CHAT_MESSAGE_STYLES?.ROLL ?? 5
+    type: tipoChat(roll)
   };
   return ChatMessage.create(dados);
 }
@@ -94,7 +99,7 @@ export async function rolarTeste(actor, atributoChave, { cdPadrao = 12, rotulo =
         cancelar: { label: game.i18n.localize("BERSERKR.Cancelar"), callback: () => resolve(null) }
       },
       default: "rolar"
-    }, { classes: ["berserkr-window"] }).render(true);
+    }, { classes: ["berserkr-window", "berserkr-dialog-window"], width: 360 }).render(true);
   });
 }
 
@@ -104,6 +109,72 @@ async function rolarSimples(actor, titulo, formula, extra = "") {
     `<div class="berserkr-result">${roll.total}</div>
      <div class="berserkr-formula">${esc(formula)}</div>${extra}`, roll);
   return roll;
+}
+
+/**
+ * Concede ao personagem o que o item de classe declarar em
+ * system.concessoes (dados vêm do item/compêndio, não do código):
+ * itens fixos, um item sorteado por grupo de escolha (ex.: d6),
+ * quantidades roladas e Bugigangas. Idempotente por nome+origem.
+ */
+export async function aplicarClasse(actor, classe) {
+  if (!actor || actor.type !== "character" || classe?.type !== "class") return [];
+  const concessoes = Array.isArray(classe.system.concessoes) ? classe.system.concessoes : [];
+  const jaTem = (nome) => actor.items.some((i) =>
+    i.name === nome && i.getFlag?.("berserkr", "origemClasse") === classe.id);
+  const grupos = {};
+  const fixos = [];
+  for (const c of concessoes) {
+    if (c.escolhaGrupo) (grupos[c.escolhaGrupo] ??= []).push(c);
+    else fixos.push(c);
+  }
+  const escolhidos = [];
+  for (const lista of Object.values(grupos)) {
+    if (lista.some((c) => jaTem(c.name))) continue;
+    const roll = await new Roll(`1d${lista.length}`).evaluate();
+    escolhidos.push(lista[Math.max(0, Math.min(lista.length - 1, roll.total - 1))]);
+  }
+  const jaAplicada = (actor.getFlag?.("berserkr", "classesAplicadas") ?? []).includes(classe.id);
+  const novos = [];
+  let bugigangas = 0;
+  for (const c of [...fixos, ...escolhidos]) {
+    if (c.bugigangasFormula) {
+      if (jaAplicada) continue;
+      const r = await new Roll(c.bugigangasFormula).evaluate();
+      bugigangas += r.total;
+      continue;
+    }
+    if (!c.name || !c.type || jaTem(c.name)) continue;
+    const system = foundry.utils.deepClone(c.system ?? {});
+    if (c.quantidadeFormula) {
+      const r = await new Roll(c.quantidadeFormula).evaluate();
+      system.quantidade = r.total;
+    }
+    novos.push({
+      name: c.name, type: c.type,
+      img: c.img || `systems/berserkr/assets/icons/${c.type}.svg`,
+      system, flags: { berserkr: { origemClasse: classe.id } }
+    });
+  }
+  const criados = novos.length
+    ? await actor.createEmbeddedDocuments("Item", novos) : [];
+  const updates = {
+    "system.classe": classe.name,
+    "system.reino": classe.system.reino || actor.system.reino,
+    "system.destinos.dado": classe.system.destinosDado || actor.system.destinos?.dado || "d2"
+  };
+  if (bugigangas) updates["system.bugigangas"] = (actor.system.bugigangas ?? 0) + bugigangas;
+  if (!jaAplicada) {
+    updates["flags.berserkr.classesAplicadas"] =
+      [...(actor.getFlag?.("berserkr", "classesAplicadas") ?? []), classe.id];
+  }
+  await actor.update(updates);
+  if (criados.length || bugigangas) {
+    const lista = criados.map((i) => `<li>${esc(i.name)}</li>`).join("");
+    await cartaoChat(actor, `${game.i18n.localize("BERSERKR.ClasseAplicada")}: ${classe.name}`,
+      `<ul>${lista}</ul>${bugigangas ? `<p>+${bugigangas} ‡</p>` : ""}`);
+  }
+  return criados;
 }
 
 class BerserkrActorSheet extends ActorSheet {
@@ -134,6 +205,7 @@ class BerserkrActorSheet extends ActorSheet {
     ctx.caracteristicas = itens.filter((i) => i.type === "feat");
     const forca = this.actor.system.atributos?.forca?.value ?? 0;
     ctx.cargaMax = forca + 8;
+    ctx.defesaCD = 12;
     ctx.cargaAtual = itens
       .filter((i) => ["weapon", "armor", "gear"].includes(i.type))
       .reduce((s, i) => s + (Number(i.system.quantidade) || 1), 0);
@@ -149,7 +221,8 @@ class BerserkrActorSheet extends ActorSheet {
     html.find(".item-create").click(async (ev) => {
       const tipo = ev.currentTarget.dataset.type;
       await this.actor.createEmbeddedDocuments("Item", [{
-        name: game.i18n.localize(`TYPES.Item.${tipo}`), type: tipo
+        name: game.i18n.localize(`TYPES.Item.${tipo}`), type: tipo,
+        img: `systems/berserkr/assets/icons/${tipo}.svg`
       }]);
     });
     html.find(".item-edit").click((ev) => {
@@ -188,6 +261,11 @@ class BerserkrActorSheet extends ActorSheet {
         await this.actor.update({ "system.hp.value": hp.value - 1 });
         ui.notifications.warn(`${runa.name}: −1 PV`);
       }
+    });
+    html.find(".classe-aplicar").click(async (ev) => {
+      const id = ev.currentTarget.closest("[data-item-id]").dataset.itemId;
+      const classe = this.actor.items.get(id);
+      if (classe) await aplicarClasse(this.actor, classe);
     });
     html.find(".acao-defender").click(() =>
       rolarTeste(this.actor, "agilidade", { rotulo: game.i18n.localize("BERSERKR.Defender") }));
@@ -299,4 +377,12 @@ Hooks.once("init", () => {
   Items.registerSheet("berserkr", BerserkrItemSheet, { makeDefault: true });
   Handlebars.registerHelper("sinal", (v) => (Number(v) >= 0 ? `+${v}` : `${v}`));
   Handlebars.registerHelper("eq", (a, b) => a === b);
+});
+
+// Ao arrastar/soltar uma classe num personagem, concede o conteúdo dela.
+Hooks.on("createItem", async (item) => {
+  const actor = item.parent;
+  if (actor?.documentName === "Actor" && item.type === "class") {
+    await aplicarClasse(actor, item);
+  }
 });

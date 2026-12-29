@@ -12,9 +12,10 @@
         <label>{{localize 'BERSERKR.PV'}}
           <span><input type="number" name="system.hp.value" value="{{system.hp.value}}"/> /
           <input type="number" name="system.hp.max" value="{{system.hp.max}}"/></span></label>
-        <label>{{localize 'BERSERKR.Destinos'}}
-          <span><input type="number" name="system.destinos.value" value="{{system.destinos.value}}"/>
-          (<input class="berserkr-dado" name="system.destinos.dado" type="text" value="{{system.destinos.dado}}"/>)</span></label>
+        <label>{{localize 'BERSERKR.DestinosAtuais'}}
+          <span><input type="number" name="system.destinos.value" value="{{system.destinos.value}}"/></span></label>
+        <label>{{localize 'BERSERKR.DadoDestinos'}}
+          <span><input class="berserkr-dado" name="system.destinos.dado" type="text" value="{{system.destinos.dado}}"/></span></label>
         <label>{{localize 'BERSERKR.Runas'}}
           <span><input type="number" name="system.runas.value" value="{{system.runas.value}}"/> /
           <input type="number" name="system.runas.max" value="{{system.runas.max}}"/></span></label>
@@ -30,22 +31,26 @@
     </div>
     <div class="berserkr-atributos">
       {{#each atributos}}
-      <div class="berserkr-atributo atributo-rolar" data-atributo="{{chave}}" title="{{localize 'BERSERKR.Teste'}}">
-        <span class="berserkr-atributo-nome">{{rotulo}}</span>
-        <span class="berserkr-atributo-valor">{{sinal valor}}</span>
+      <div class="berserkr-atributo">
+        <button type="button" class="atributo-rolar" data-atributo="{{chave}}" title="{{localize 'BERSERKR.Teste'}}: {{rotulo}}">
+          <span class="berserkr-atributo-nome">{{rotulo}}</span>
+          <span class="berserkr-atributo-valor">{{sinal valor}}</span>
+        </button>
+        <input class="berserkr-atributo-input" type="number" name="system.atributos.{{chave}}.value" value="{{valor}}" min="-3" max="6" title="{{rotulo}}"/>
       </div>
-      <input class="berserkr-atributo-input" type="number" name="system.atributos.{{chave}}.value" value="{{valor}}" min="-3" max="6"/>
       {{/each}}
     </div>
   </header>
 
-  <div class="berserkr-ragnarok">
-    <span class="odin">ᚨ {{localize 'BERSERKR.Odin'}}</span>
-    {{#if isGM}}<button type="button" class="ragnarok-mover" data-delta="-1">◀</button>{{/if}}
-    <span class="berserkr-ragnarok-valor">{{ragnarok}}</span>
-    {{#if isGM}}<button type="button" class="ragnarok-mover" data-delta="1">▶</button>{{/if}}
-    <span class="loki">{{localize 'BERSERKR.Loki'}} ᚱ</span>
-    <span class="berserkr-ragnarok-titulo">{{localize 'BERSERKR.Ragnarok'}}</span>
+  <div class="berserkr-ragnarok" title="{{localize 'BERSERKR.Ragnarok'}}">
+    <span class="berserkr-ragnarok-titulo">ᚱ {{localize 'BERSERKR.Ragnarok'}} ᚱ</span>
+    <div class="berserkr-ragnarok-linha">
+      <span class="odin">ᚨ {{localize 'BERSERKR.Odin'}}</span>
+      {{#if isGM}}<button type="button" class="ragnarok-mover" data-delta="-1" title="Odin">◀</button>{{/if}}
+      <span class="berserkr-ragnarok-valor">{{ragnarok}}</span>
+      {{#if isGM}}<button type="button" class="ragnarok-mover" data-delta="1" title="Loki">▶</button>{{/if}}
+      <span class="loki">{{localize 'BERSERKR.Loki'}} ᚱ</span>
+    </div>
   </div>
 
   <nav class="sheet-tabs tabs" data-group="primary">
@@ -60,6 +65,7 @@
       <h3>{{localize 'BERSERKR.Classe'}}</h3>
       <ol class="berserkr-lista">
         {{#each classes}}<li data-item-id="{{id}}"><img src="{{img}}"/><span>{{name}}</span>
+          <button type="button" class="classe-aplicar">{{localize 'BERSERKR.AplicarClasse'}}</button>
           <a class="item-edit"><i class="fas fa-edit"></i></a><a class="item-delete"><i class="fas fa-trash"></i></a></li>{{/each}}
       </ol>
       <button type="button" class="item-create" data-type="class">+ {{localize 'BERSERKR.Classe'}}</button>
@@ -83,7 +89,7 @@
     </div>
 
     <div class="tab" data-group="primary" data-tab="equipamentos">
-      <p class="berserkr-carga">{{localize 'BERSERKR.Carga'}}: {{cargaAtual}} / {{cargaMax}}</p>
+      <p class="berserkr-carga" title="{{localize 'BERSERKR.CargaFormula'}}">{{localize 'BERSERKR.Carga'}}: {{cargaAtual}} / {{cargaMax}} <span class="berserkr-formula-nota">({{localize 'BERSERKR.CargaFormula'}})</span></p>
       <h3>{{localize 'BERSERKR.Armas'}}</h3>
       <ol class="berserkr-lista">
         {{#each armas}}<li data-item-id="{{id}}"><img src="{{img}}"/><span>{{name}} ({{system.dano}})</span>
@@ -108,8 +114,8 @@
 
     <div class="tab" data-group="primary" data-tab="combate">
       <div class="berserkr-acoes">
-        <button type="button" class="acao-defender">{{localize 'BERSERKR.Defender'}} (Agilidade CD12)</button>
-        <button type="button" class="acao-aparar">{{localize 'BERSERKR.Aparar'}} (Fortitude CD15)</button>
+        <button type="button" class="acao-defender" title="{{localize 'BERSERKR.DefesaFormula'}}">{{localize 'BERSERKR.Defesa'}}: CD{{defesaCD}} — {{localize 'BERSERKR.Defender'}} (Agilidade)</button>
+        <button type="button" class="acao-aparar" title="{{localize 'BERSERKR.ApararFormula'}}">{{localize 'BERSERKR.Aparar'}} (Fortitude, CD do ataque +3)</button>
       </div>
       <h3>{{localize 'BERSERKR.Armas'}}</h3>
       <ol class="berserkr-lista">

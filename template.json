@@ -1,31 +1,58 @@
 {
   "Actor": {
-    "types": ["character", "enemy"],
+    "types": [
+      "character",
+      "enemy"
+    ],
     "templates": {
       "base": {
-        "hp": { "value": 10, "max": 10 },
+        "hp": {
+          "value": 10,
+          "max": 10
+        },
         "descricao": ""
       }
     },
     "character": {
-      "templates": ["base"],
+      "templates": [
+        "base"
+      ],
       "atributos": {
-        "fortitude": { "value": 0 },
-        "forca": { "value": 0 },
-        "astucia": { "value": 0 },
-        "agilidade": { "value": 0 },
-        "esperteza": { "value": 0 }
+        "fortitude": {
+          "value": 0
+        },
+        "forca": {
+          "value": 0
+        },
+        "astucia": {
+          "value": 0
+        },
+        "agilidade": {
+          "value": 0
+        },
+        "esperteza": {
+          "value": 0
+        }
       },
       "classe": "",
       "reino": "",
-      "destinos": { "value": 1, "max": 2, "dado": "d2" },
-      "runas": { "value": 0, "max": 0 },
+      "destinos": {
+        "value": 1,
+        "max": 2,
+        "dado": "d2"
+      },
+      "runas": {
+        "value": 0,
+        "max": 0
+      },
       "bugigangas": 0,
       "condicoes": "",
       "sagas": ""
     },
     "enemy": {
-      "templates": ["base"],
+      "templates": [
+        "base"
+      ],
       "moral": 8,
       "ataques": "",
       "defesas": "",
@@ -33,7 +60,14 @@
     }
   },
   "Item": {
-    "types": ["weapon", "armor", "gear", "rune", "class", "feat"],
+    "types": [
+      "weapon",
+      "armor",
+      "gear",
+      "rune",
+      "class",
+      "feat"
+    ],
     "templates": {
       "base": {
         "descricao": "",
@@ -42,19 +76,56 @@
         "equipado": false
       }
     },
-    "weapon": { "templates": ["base"], "dano": "d6", "habilidade": "", "distancia": false },
-    "armor": { "templates": ["base"], "categoria": 1, "reducao": "-d2" },
-    "gear": { "templates": ["base"] },
-    "rune": { "templates": ["base"], "efeito": "", "inscrita": false },
+    "weapon": {
+      "templates": [
+        "base"
+      ],
+      "dano": "d6",
+      "habilidade": "",
+      "distancia": false
+    },
+    "armor": {
+      "templates": [
+        "base"
+      ],
+      "categoria": 1,
+      "reducao": "-d2"
+    },
+    "gear": {
+      "templates": [
+        "base"
+      ]
+    },
+    "rune": {
+      "templates": [
+        "base"
+      ],
+      "efeito": "",
+      "inscrita": false
+    },
     "class": {
-      "templates": ["base"],
+      "templates": [
+        "base"
+      ],
       "reino": "",
       "pvFormula": "",
       "destinosDado": "d2",
       "equipamento": "",
       "habilidadeReino": "",
-      "bonus": { "fortitude": 0, "forca": 0, "astucia": 0, "agilidade": 0, "esperteza": 0 }
+      "bonus": {
+        "fortitude": 0,
+        "forca": 0,
+        "astucia": 0,
+        "agilidade": 0,
+        "esperteza": 0
+      },
+      "concessoes": []
     },
-    "feat": { "templates": ["base"], "origem": "" }
+    "feat": {
+      "templates": [
+        "base"
+      ],
+      "origem": ""
+    }
   }
 }
