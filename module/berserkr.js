@@ -34,9 +34,15 @@ export function limiteRunas(astucia, rolagemD4) {
   return Math.max(0, (Number(astucia) || 0) + (Number(rolagemD4) || 0));
 }
 
-/** Tipo válido de ChatMessage no Foundry 14 (string, nunca número). */
-export function tipoChat(roll = null) {
-  return roll ? "roll" : "base";
+/**
+ * Tipo de ChatMessage: sempre "base".
+ * Tipos de ChatMessage são definidos por documentTypes do sistema;
+ * como não declaramos tipos próprios, "roll" (e qualquer número) é
+ * inválido neste Foundry e derruba a mensagem. As rolagens vão
+ * anexadas em `rolls`, o que o tipo "base" aceita normalmente.
+ */
+export function tipoChat(_roll = null) {
+  return "base";
 }
 
 async function cartaoChat(actor, titulo, corpo, roll = null) {
@@ -117,9 +123,65 @@ async function rolarSimples(actor, titulo, formula, extra = "") {
  * itens fixos, um item sorteado por grupo de escolha (ex.: d6),
  * quantidades roladas e Bugigangas. Idempotente por nome+origem.
  */
-export async function aplicarClasse(actor, classe) {
-  if (!actor || actor.type !== "character" || classe?.type !== "class") return [];
-  const concessoes = Array.isArray(classe.system.concessoes) ? classe.system.concessoes : [];
+/**
+ * Busca as concessões da classe num compêndio de itens quando o item
+ * já presente no mundo/ficha não as traz (ex.: classe importada numa
+ * versão anterior do módulo — atualizar o compêndio não atualiza o
+ * item já importado). Casa por nome e tipo "class".
+ */
+export async function concessoesDoCompendio(classe, packs = null) {
+  const colecoes = packs ?? (typeof game !== "undefined" ? game.packs : null);
+  if (!colecoes) return null;
+  for (const pack of colecoes) {
+    if (pack.documentName !== "Item") continue;
+    let indice;
+    try { indice = await pack.getIndex(); } catch { continue; }
+    const entrada = [...indice].find((e) => e.name === classe.name && e.type === "class");
+    if (!entrada) continue;
+    const doc = await pack.getDocument(entrada._id);
+    const concessoes = doc?.system?.concessoes;
+    if (Array.isArray(concessoes) && concessoes.length) {
+      return {
+        concessoes,
+        reino: doc.system.reino,
+        destinosDado: doc.system.destinosDado
+      };
+    }
+  }
+  return null;
+}
+
+export async function aplicarClasse(actor, classe, { feedback = false } = {}) {
+  const avisar = (tipo, msg) => {
+    if (feedback && typeof ui !== "undefined") ui.notifications[tipo](msg);
+  };
+  if (!actor || actor.type !== "character" || classe?.type !== "class") {
+    avisar("warn", "Aplicar classe: item de classe não encontrado na ficha.");
+    return { criados: [], bugigangas: 0, motivo: "sem-classe" };
+  }
+  let concessoes = Array.isArray(classe.system.concessoes) ? classe.system.concessoes : [];
+  let reino = classe.system.reino;
+  let destinosDado = classe.system.destinosDado;
+  if (!concessoes.length) {
+    const doCompendio = await concessoesDoCompendio(classe);
+    if (doCompendio) {
+      concessoes = doCompendio.concessoes;
+      reino = reino || doCompendio.reino;
+      destinosDado = destinosDado || doCompendio.destinosDado;
+      // Grava no item da ficha para as próximas vezes não dependerem do compêndio.
+      try {
+        await classe.update({
+          "system.concessoes": concessoes,
+          "system.reino": reino || classe.system.reino,
+          "system.destinosDado": destinosDado || classe.system.destinosDado
+        });
+      } catch { /* item pode ser somente leitura; seguir com os dados em memória */ }
+    }
+  }
+  if (!concessoes.length) {
+    avisar("warn", `Classe ${classe.name}: nenhuma concessão encontrada no item nem em compêndio ativo. Ative o módulo de conteúdo e tente de novo.`);
+    return { criados: [], bugigangas: 0, motivo: "sem-concessoes" };
+  }
   const jaTem = (nome) => actor.items.some((i) =>
     i.name === nome && i.getFlag?.("berserkr", "origemClasse") === classe.id);
   const grupos = {};
@@ -134,12 +196,14 @@ export async function aplicarClasse(actor, classe) {
     const roll = await new Roll(`1d${lista.length}`).evaluate();
     escolhidos.push(lista[Math.max(0, Math.min(lista.length - 1, roll.total - 1))]);
   }
-  const jaAplicada = (actor.getFlag?.("berserkr", "classesAplicadas") ?? []).includes(classe.id);
+  // Idempotência por parte: Bugigangas só uma vez por classe, mesmo que
+  // uma tentativa anterior (sem concessões) já tenha marcado a classe.
+  const bugigangasJaDadas = (actor.getFlag?.("berserkr", "classesBugigangas") ?? []).includes(classe.id);
   const novos = [];
   let bugigangas = 0;
   for (const c of [...fixos, ...escolhidos]) {
     if (c.bugigangasFormula) {
-      if (jaAplicada) continue;
+      if (bugigangasJaDadas) continue;
       const r = await new Roll(c.bugigangasFormula).evaluate();
       bugigangas += r.total;
       continue;
@@ -160,21 +224,28 @@ export async function aplicarClasse(actor, classe) {
     ? await actor.createEmbeddedDocuments("Item", novos) : [];
   const updates = {
     "system.classe": classe.name,
-    "system.reino": classe.system.reino || actor.system.reino,
-    "system.destinos.dado": classe.system.destinosDado || actor.system.destinos?.dado || "d2"
+    "system.reino": reino || actor.system.reino,
+    "system.destinos.dado": destinosDado || actor.system.destinos?.dado || "d2"
   };
-  if (bugigangas) updates["system.bugigangas"] = (actor.system.bugigangas ?? 0) + bugigangas;
-  if (!jaAplicada) {
-    updates["flags.berserkr.classesAplicadas"] =
-      [...(actor.getFlag?.("berserkr", "classesAplicadas") ?? []), classe.id];
+  if (bugigangas) {
+    updates["system.bugigangas"] = (actor.system.bugigangas ?? 0) + bugigangas;
+    updates["flags.berserkr.classesBugigangas"] =
+      [...(actor.getFlag?.("berserkr", "classesBugigangas") ?? []), classe.id];
+  }
+  const aplicadas = actor.getFlag?.("berserkr", "classesAplicadas") ?? [];
+  if (!aplicadas.includes(classe.id)) {
+    updates["flags.berserkr.classesAplicadas"] = [...aplicadas, classe.id];
   }
   await actor.update(updates);
   if (criados.length || bugigangas) {
     const lista = criados.map((i) => `<li>${esc(i.name)}</li>`).join("");
     await cartaoChat(actor, `${game.i18n.localize("BERSERKR.ClasseAplicada")}: ${classe.name}`,
       `<ul>${lista}</ul>${bugigangas ? `<p>+${bugigangas} ‡</p>` : ""}`);
+    avisar("info", `Classe ${classe.name} aplicada: ${criados.length} item(ns)${bugigangas ? ` e +${bugigangas} ‡` : ""}.`);
+    return { criados, bugigangas, motivo: "aplicada" };
   }
-  return criados;
+  avisar("warn", `Classe ${classe.name} já estava aplicada — nada novo para conceder.`);
+  return { criados, bugigangas, motivo: "ja-aplicada" };
 }
 
 class BerserkrActorSheet extends ActorSheet {
@@ -265,7 +336,7 @@ class BerserkrActorSheet extends ActorSheet {
     html.find(".classe-aplicar").click(async (ev) => {
       const id = ev.currentTarget.closest("[data-item-id]").dataset.itemId;
       const classe = this.actor.items.get(id);
-      if (classe) await aplicarClasse(this.actor, classe);
+      await aplicarClasse(this.actor, classe, { feedback: true });
     });
     html.find(".acao-defender").click(() =>
       rolarTeste(this.actor, "agilidade", { rotulo: game.i18n.localize("BERSERKR.Defender") }));
@@ -389,18 +460,54 @@ Hooks.on("createItem", async (item) => {
 
 // Medalhão do corvo como símbolo de jogo pausado (asset do sistema,
 // funciona em qualquer mundo, com ou sem módulo de conteúdo).
-Hooks.on("renderPause", (app, html) => {
-  const root = html instanceof HTMLElement ? html : html?.[0];
-  const img = root?.querySelector?.("img") ?? document.querySelector("#pause img");
+// Robusto no Foundry 14: além do hook renderPause, um MutationObserver
+// reaplica a troca sempre que o #pause (re)aparecer no DOM, e o CSS
+// troca a imagem via `content` como rede de segurança.
+export const PAUSA_IMG = "systems/berserkr/assets/simbolo-pausa-turquesa.png";
+
+export function aplicarSimboloPausa(raiz = null, doc = null) {
+  const documento = doc ?? (typeof document !== "undefined" ? document : null);
+  const ehElemento = (el) => typeof HTMLElement !== "undefined" && el instanceof HTMLElement;
+  const root = ehElemento(raiz) ? raiz
+    : ehElemento(raiz?.[0]) ? raiz[0]
+    : documento?.querySelector?.("#pause");
+  if (!root) return false;
+  let img = root.querySelector?.("img");
+  if (!img && documento) {
+    img = documento.createElement("img");
+    root.prepend(img);
+  }
   if (img) {
-    img.src = "systems/berserkr/assets/simbolo-pausa-turquesa.png";
+    if (!String(img.getAttribute?.("src") ?? img.src ?? "").includes("simbolo-pausa-turquesa")) {
+      img.src = PAUSA_IMG;
+    }
     img.classList.add("berserkr-pause-medalhao");
     img.alt = game.i18n.localize("BERSERKR.JogoPausado");
   }
-  const legenda = root?.querySelector?.("figcaption, .pause-text, span")
-    ?? document.querySelector("#pause figcaption");
+  const legenda = root.querySelector?.("figcaption, .pause-text, span, h3, h4");
   if (legenda) {
     legenda.textContent = game.i18n.localize("BERSERKR.JogoPausado");
     legenda.classList.add("berserkr-pause-texto");
+  }
+  root.classList?.add("berserkr-pause");
+  return true;
+}
+
+Hooks.on("renderPause", (app, html) => aplicarSimboloPausa(html));
+Hooks.on("pauseGame", (pausado) => { if (pausado) aplicarSimboloPausa(); });
+Hooks.once("ready", () => {
+  aplicarSimboloPausa();
+  if (typeof MutationObserver !== "undefined" && document.body) {
+    const observer = new MutationObserver((mutacoes) => {
+      for (const m of mutacoes) {
+        const alvo = m.target;
+        if (alvo?.id === "pause" || alvo?.closest?.("#pause")
+            || [...(m.addedNodes ?? [])].some((n) => n.id === "pause" || n.querySelector?.("#pause"))) {
+          aplicarSimboloPausa();
+          break;
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 });

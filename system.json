@@ -2,7 +2,7 @@
   "id": "berserkr",
   "title": "BERSERKR",
   "description": "Sistema não oficial para Foundry VTT inspirado em RPG nórdico estilo Mörk Borg. Apenas código e artes originais/geradas por IA; sem conteúdo de livros.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "compatibility": {
     "minimum": "12",
     "verified": "14.371",

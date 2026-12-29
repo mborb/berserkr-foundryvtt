@@ -115,7 +115,8 @@
 .berserkr-ficha .item-create, .berserkr-ficha .classe-aplicar {
   width: auto; align-self: flex-start; padding: 3px 12px; font-size: 13px; margin: 4px 0 2px;
 }
-.berserkr-ficha .tab { display: flex; flex-direction: column; }
+.berserkr-ficha .sheet-body .tab { display: none; }
+.berserkr-ficha .sheet-body .tab.active { display: flex; flex-direction: column; }
 .berserkr-ficha textarea { width: 100%; box-sizing: border-box; }
 .berserkr-formula-nota { color: #9fd8d2; font-size: 12px; letter-spacing: 0; }
 /* dialogo de teste */
@@ -127,14 +128,20 @@
 .berserkr-dialog input, .berserkr-dialog select { width: 96px; text-align: center; }
 
 /* jogo pausado: medalhão do corvo girando devagar */
-#pause img.berserkr-pause-medalhao {
+#pause img {
+  content: url("../assets/simbolo-pausa-turquesa.png");
+}
+#pause img.berserkr-pause-medalhao, #pause.berserkr-pause img {
   width: 180px; height: 180px; object-fit: contain;
   filter: drop-shadow(0 0 18px rgba(25,184,176,.75));
   animation: berserkr-pause-giro 24s linear infinite;
 }
 @keyframes berserkr-pause-giro { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  #pause img.berserkr-pause-medalhao { animation: none; }
+  #pause img {
+  content: url("../assets/simbolo-pausa-turquesa.png");
+}
+#pause img.berserkr-pause-medalhao, #pause.berserkr-pause img { animation: none; }
 }
 #pause .berserkr-pause-texto {
   color: #aef3ec; letter-spacing: 6px; text-transform: uppercase;
