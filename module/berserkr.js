@@ -511,3 +511,102 @@ Hooks.once("ready", () => {
     observer.observe(document.body, { childList: true, subtree: true });
   }
 });
+
+// ---------------------------------------------------------------------------
+// Dice So Nice (opcional): tema Berserkr nas cores do set oficial —
+// dados turquesa vivo com números pretos; d20 preto com números turquesa.
+// Sem o módulo, este hook nunca dispara e nada quebra.
+export const DSN_COLORSETS = [
+  {
+    name: "berserkr",
+    description: "BERSERKR — Turquesa",
+    category: "BERSERKR",
+    foreground: "#04282b",
+    background: "#19b8b0",
+    outline: "none",
+    edge: "#04282b",
+    texture: "none",
+    material: "plastic",
+    font: "Norse, Georgia, serif"
+  },
+  {
+    name: "berserkr-d20",
+    description: "BERSERKR — d20 Preto",
+    category: "BERSERKR",
+    foreground: "#19b8b0",
+    background: "#0a0f10",
+    outline: "none",
+    edge: "#19b8b0",
+    texture: "none",
+    material: "plastic",
+    font: "Norse, Georgia, serif"
+  }
+];
+
+export function registrarDiceSoNice(dice3d) {
+  if (!dice3d?.addColorset) return false;
+  try {
+    for (const colorset of DSN_COLORSETS) dice3d.addColorset(colorset);
+    // Padrão para jogadores novos: global turquesa, d20 preto.
+    // API atual (addRole); em versões antigas sem addRole, os temas
+    // continuam disponíveis para seleção manual nas configurações.
+    dice3d.addRole?.({
+      id: "basic",
+      defaults: {
+        global: { colorset: "berserkr" },
+        d20: { colorset: "berserkr-d20" }
+      }
+    }, { package: "berserkr" });
+    return true;
+  } catch (err) {
+    console.warn("BERSERKR | Dice So Nice: falha ao registrar tema", err);
+    return false;
+  }
+}
+Hooks.once("diceSoNiceReady", (dice3d) => registrarDiceSoNice(dice3d));
+
+// ---------------------------------------------------------------------------
+// Cena do Ragnarök: botão nas configurações do sistema (só mestre) que
+// cria a cena com o tabuleiro colorido de fundo e grid desligado.
+export const CENA_RAGNAROK = {
+  name: "Ragnarök",
+  background: { src: "systems/berserkr/assets/ragnarok-tabuleiro-colorido.jpg" },
+  width: 1178,
+  height: 832,
+  padding: 0,
+  backgroundColor: "#082224",
+  grid: { type: 0, size: 100, distance: 1, units: "m" },
+  tokenVision: false,
+  fogExploration: false
+};
+
+export async function criarCenaRagnarok() {
+  const existente = game.scenes?.find((s) =>
+    s.background?.src === CENA_RAGNAROK.background.src);
+  if (existente) {
+    ui.notifications.info(game.i18n.localize("BERSERKR.CenaRagnarokExiste"));
+    return existente;
+  }
+  const cena = await Scene.create(foundry.utils.deepClone(CENA_RAGNAROK));
+  ui.notifications.info(game.i18n.localize("BERSERKR.CenaRagnarokCriada"));
+  return cena;
+}
+
+class CriarCenaRagnarokMenu extends FormApplication {
+  async render() {
+    await criarCenaRagnarok();
+    return this;
+  }
+  async _updateObject() {}
+}
+
+Hooks.once("init", () => {
+  game.settings.registerMenu("berserkr", "criarCenaRagnarok", {
+    name: "BERSERKR.CriarCenaRagnarok",
+    label: "BERSERKR.CriarCenaRagnarok",
+    hint: "BERSERKR.CriarCenaRagnarokHint",
+    icon: "fas fa-chess-board",
+    type: CriarCenaRagnarokMenu,
+    restricted: true
+  });
+});

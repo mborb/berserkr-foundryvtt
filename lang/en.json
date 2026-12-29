@@ -64,7 +64,11 @@
     "AplicarClasse": "Apply class",
     "ClasseAplicada": "Class applied",
     "ApararFormula": "Parry: Fortitude test against attack DR + 3",
-    "JogoPausado": "Game Paused"
+    "JogoPausado": "Game Paused",
+    "CriarCenaRagnarok": "Create Ragnarök scene",
+    "CriarCenaRagnarokHint": "Creates a scene with the colored Ragnarök board as background, gridless.",
+    "CenaRagnarokCriada": "Ragnarök scene created.",
+    "CenaRagnarokExiste": "The Ragnarök scene already exists in this world."
   },
   "TYPES": {
     "Actor": {

@@ -64,7 +64,11 @@
     "AplicarClasse": "Aplicar classe",
     "ClasseAplicada": "Classe aplicada",
     "ApararFormula": "Aparar: Teste de Fortitude contra a CD do ataque + 3",
-    "JogoPausado": "Jogo Pausado"
+    "JogoPausado": "Jogo Pausado",
+    "CriarCenaRagnarok": "Criar cena do Ragnarök",
+    "CriarCenaRagnarokHint": "Cria uma cena com o tabuleiro colorido do Ragnarök como fundo, sem grid.",
+    "CenaRagnarokCriada": "Cena do Ragnarök criada.",
+    "CenaRagnarokExiste": "A cena do Ragnarök já existe neste mundo."
   },
   "TYPES": {
     "Actor": {

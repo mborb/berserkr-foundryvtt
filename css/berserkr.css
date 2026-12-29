@@ -1,4 +1,21 @@
 /* BERSERKR — identidade turquesa/preto, knotwork e runas (CSS original) */
+/* Fonte Norse (Joël Carrouché): a licença permite embutir em aplicações,
+   mas proíbe redistribuir o arquivo da fonte. Por isso o sistema NÃO
+   distribui o .otf: usa a Norse instalada localmente ou, se o mestre
+   colocar Norse.otf/Norsebold.otf em systems/berserkr/fonts/ no próprio
+   servidor (uso pessoal), carrega de lá. Sem a fonte, cai para Georgia. */
+@font-face {
+  font-family: "Norse";
+  src: local("Norse"), local("Norse Regular"),
+       url("../fonts/Norse.otf") format("opentype");
+  font-weight: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Norse";
+  src: local("Norse Bold"), local("Norsebold"),
+       url("../fonts/Norsebold.otf") format("opentype");
+  font-weight: bold; font-display: swap;
+}
 .berserkr.sheet .window-content,
 .berserkr-window .window-content {
   background: #04181a url("../assets/fundo-ficha-escuro.jpg") center/cover no-repeat;
@@ -143,8 +160,10 @@
 }
 #pause img.berserkr-pause-medalhao, #pause.berserkr-pause img { animation: none; }
 }
-#pause .berserkr-pause-texto {
-  color: #aef3ec; letter-spacing: 6px; text-transform: uppercase;
-  font-family: Georgia, serif; font-weight: bold;
+#pause figcaption, #pause .pause-text, #pause .berserkr-pause-texto {
+  color: #40e0d0; letter-spacing: .35em; text-indent: .35em;
+  text-transform: uppercase; text-align: center;
+  font-family: "Norse", Georgia, serif; font-weight: bold;
+  font-size: clamp(28px, 6vw, 54px); line-height: 1.1; margin-top: 10px;
   text-shadow: 0 0 14px rgba(25,184,176,.85);
 }
