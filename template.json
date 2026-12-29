@@ -1,0 +1,60 @@
+{
+  "Actor": {
+    "types": ["character", "enemy"],
+    "templates": {
+      "base": {
+        "hp": { "value": 10, "max": 10 },
+        "descricao": ""
+      }
+    },
+    "character": {
+      "templates": ["base"],
+      "atributos": {
+        "fortitude": { "value": 0 },
+        "forca": { "value": 0 },
+        "astucia": { "value": 0 },
+        "agilidade": { "value": 0 },
+        "esperteza": { "value": 0 }
+      },
+      "classe": "",
+      "reino": "",
+      "destinos": { "value": 1, "max": 2, "dado": "d2" },
+      "runas": { "value": 0, "max": 0 },
+      "bugigangas": 0,
+      "condicoes": "",
+      "sagas": ""
+    },
+    "enemy": {
+      "templates": ["base"],
+      "moral": 8,
+      "ataques": "",
+      "defesas": "",
+      "especial": ""
+    }
+  },
+  "Item": {
+    "types": ["weapon", "armor", "gear", "rune", "class", "feat"],
+    "templates": {
+      "base": {
+        "descricao": "",
+        "quantidade": 1,
+        "preco": 0,
+        "equipado": false
+      }
+    },
+    "weapon": { "templates": ["base"], "dano": "d6", "habilidade": "", "distancia": false },
+    "armor": { "templates": ["base"], "categoria": 1, "reducao": "-d2" },
+    "gear": { "templates": ["base"] },
+    "rune": { "templates": ["base"], "efeito": "", "inscrita": false },
+    "class": {
+      "templates": ["base"],
+      "reino": "",
+      "pvFormula": "",
+      "destinosDado": "d2",
+      "equipamento": "",
+      "habilidadeReino": "",
+      "bonus": { "fortitude": 0, "forca": 0, "astucia": 0, "agilidade": 0, "esperteza": 0 }
+    },
+    "feat": { "templates": ["base"], "origem": "" }
+  }
+}

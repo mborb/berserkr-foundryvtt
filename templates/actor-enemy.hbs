@@ -1,0 +1,24 @@
+<form class="berserkr-ficha berserkr-inimigo" autocomplete="off">
+  <header class="berserkr-topo">
+    <img class="berserkr-retrato" src="{{actor.img}}" data-edit="img" title="{{actor.name}}"/>
+    <div class="berserkr-identidade">
+      <div class="berserkr-runas-topo">ᚦ ᚢ ᚱ ᛁ ᛋ ᚨ ᛉ</div>
+      <input class="berserkr-nome" name="name" type="text" value="{{actor.name}}" placeholder="Nome"/>
+      <div class="berserkr-recursos">
+        <label>{{localize 'BERSERKR.Moral'}}
+          <span><input type="number" name="system.moral" value="{{system.moral}}"/></span></label>
+        <label>{{localize 'BERSERKR.PV'}}
+          <span><input type="number" name="system.hp.value" value="{{system.hp.value}}"/> /
+          <input type="number" name="system.hp.max" value="{{system.hp.max}}"/></span></label>
+      </div>
+    </div>
+  </header>
+  <h3>{{localize 'BERSERKR.Ataques'}}</h3>
+  <textarea name="system.ataques" rows="3">{{system.ataques}}</textarea>
+  <h3>{{localize 'BERSERKR.Defesas'}}</h3>
+  <textarea name="system.defesas" rows="3">{{system.defesas}}</textarea>
+  <h3>{{localize 'BERSERKR.Especial'}}</h3>
+  <textarea name="system.especial" rows="3">{{system.especial}}</textarea>
+  <h3>{{localize 'BERSERKR.Descricao'}}</h3>
+  <textarea name="system.descricao" rows="4">{{system.descricao}}</textarea>
+</form>

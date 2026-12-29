@@ -1,0 +1,22 @@
+{
+  "id": "berserkr",
+  "title": "BERSERKR",
+  "description": "Sistema não oficial para Foundry VTT inspirado em RPG nórdico estilo Mörk Borg. Apenas código e artes originais/geradas por IA; sem conteúdo de livros.",
+  "version": "0.1.0",
+  "compatibility": { "minimum": "12", "verified": "14.371", "maximum": "14" },
+  "authors": [{ "name": "Marcelo Augusto Borba" }],
+  "esmodules": ["module/berserkr.js"],
+  "styles": ["css/berserkr.css"],
+  "languages": [
+    { "lang": "pt-BR", "name": "Português (Brasil)", "path": "lang/pt-BR.json" },
+    { "lang": "en", "name": "English", "path": "lang/en.json" }
+  ],
+  "packs": [],
+  "grid": { "distance": 1, "units": "m" },
+  "primaryTokenAttribute": "hp",
+  "secondaryTokenAttribute": "destinos",
+  "url": "https://github.com/mborb/berserkr-foundryvtt",
+  "manifest": "https://github.com/mborb/berserkr-foundryvtt/releases/latest/download/system.json",
+  "download": "https://github.com/mborb/berserkr-foundryvtt/releases/latest/download/berserkr.zip",
+  "license": "MIT"
+}

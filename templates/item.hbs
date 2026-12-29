@@ -1,0 +1,37 @@
+<form class="berserkr-ficha berserkr-item" autocomplete="off">
+  <header class="berserkr-topo">
+    <img class="berserkr-retrato" src="{{item.img}}" data-edit="img" title="{{item.name}}"/>
+    <div class="berserkr-identidade">
+      <input class="berserkr-nome" name="name" type="text" value="{{item.name}}"/>
+      <div class="berserkr-recursos">
+        <label>Qtd. <span><input type="number" name="system.quantidade" value="{{system.quantidade}}"/></span></label>
+        <label>Preço ‡ <span><input type="number" name="system.preco" value="{{system.preco}}"/></span></label>
+      </div>
+    </div>
+  </header>
+  {{#if (eq tipo "weapon")}}
+    <label>{{localize 'BERSERKR.Dano'}} <input name="system.dano" type="text" value="{{system.dano}}"/></label>
+    <label>Habilidade <input name="system.habilidade" type="text" value="{{system.habilidade}}"/></label>
+    <label><input type="checkbox" name="system.distancia" {{#if system.distancia}}checked{{/if}}/> À distância (Astúcia)</label>
+  {{/if}}
+  {{#if (eq tipo "armor")}}
+    <label>Categoria (1–4) <input type="number" name="system.categoria" value="{{system.categoria}}" min="1" max="4"/></label>
+    <label>Redução <input name="system.reducao" type="text" value="{{system.reducao}}"/></label>
+  {{/if}}
+  {{#if (eq tipo "rune")}}
+    <label>Efeito <textarea name="system.efeito" rows="3">{{system.efeito}}</textarea></label>
+    <label><input type="checkbox" name="system.inscrita" {{#if system.inscrita}}checked{{/if}}/> Inscrita</label>
+  {{/if}}
+  {{#if (eq tipo "class")}}
+    <label>{{localize 'BERSERKR.Reino'}} <input name="system.reino" type="text" value="{{system.reino}}"/></label>
+    <label>PV <input name="system.pvFormula" type="text" value="{{system.pvFormula}}"/></label>
+    <label>{{localize 'BERSERKR.Destinos'}} <input name="system.destinosDado" type="text" value="{{system.destinosDado}}"/></label>
+    <label>Equipamento inicial <textarea name="system.equipamento" rows="3">{{system.equipamento}}</textarea></label>
+    <label>Habilidade do reino <textarea name="system.habilidadeReino" rows="3">{{system.habilidadeReino}}</textarea></label>
+  {{/if}}
+  {{#if (eq tipo "feat")}}
+    <label>Origem <input name="system.origem" type="text" value="{{system.origem}}"/></label>
+  {{/if}}
+  <h3>{{localize 'BERSERKR.Descricao'}}</h3>
+  <textarea name="system.descricao" rows="8">{{system.descricao}}</textarea>
+</form>

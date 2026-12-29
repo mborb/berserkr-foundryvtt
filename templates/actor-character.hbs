@@ -1,0 +1,131 @@
+<form class="berserkr-ficha" autocomplete="off">
+  <header class="berserkr-topo">
+    <img class="berserkr-retrato" src="{{actor.img}}" data-edit="img" title="{{actor.name}}"/>
+    <div class="berserkr-identidade">
+      <div class="berserkr-runas-topo">ᚱ ᚨ ᚷ ᚾ ᚨ ᚱ ᛟ ᚲ</div>
+      <input class="berserkr-nome" name="name" type="text" value="{{actor.name}}" placeholder="Nome"/>
+      <div class="berserkr-linha">
+        <input name="system.classe" type="text" value="{{system.classe}}" placeholder="{{localize 'BERSERKR.Classe'}}"/>
+        <input name="system.reino" type="text" value="{{system.reino}}" placeholder="{{localize 'BERSERKR.Reino'}}"/>
+      </div>
+      <div class="berserkr-recursos">
+        <label>{{localize 'BERSERKR.PV'}}
+          <span><input type="number" name="system.hp.value" value="{{system.hp.value}}"/> /
+          <input type="number" name="system.hp.max" value="{{system.hp.max}}"/></span></label>
+        <label>{{localize 'BERSERKR.Destinos'}}
+          <span><input type="number" name="system.destinos.value" value="{{system.destinos.value}}"/>
+          (<input class="berserkr-dado" name="system.destinos.dado" type="text" value="{{system.destinos.dado}}"/>)</span></label>
+        <label>{{localize 'BERSERKR.Runas'}}
+          <span><input type="number" name="system.runas.value" value="{{system.runas.value}}"/> /
+          <input type="number" name="system.runas.max" value="{{system.runas.max}}"/></span></label>
+        <label>{{localize 'BERSERKR.Bugigangas'}} ‡
+          <span><input type="number" name="system.bugigangas" value="{{system.bugigangas}}"/></span></label>
+      </div>
+      <div class="berserkr-acoes">
+        <button type="button" class="acao-quebrado">{{localize 'BERSERKR.Quebrado'}}</button>
+        <button type="button" class="acao-descansar">{{localize 'BERSERKR.Descansar'}}</button>
+        <button type="button" class="acao-melhorar">{{localize 'BERSERKR.Melhorar'}}</button>
+        <button type="button" class="acao-destino">{{localize 'BERSERKR.GastarDestino'}}</button>
+      </div>
+    </div>
+    <div class="berserkr-atributos">
+      {{#each atributos}}
+      <div class="berserkr-atributo atributo-rolar" data-atributo="{{chave}}" title="{{localize 'BERSERKR.Teste'}}">
+        <span class="berserkr-atributo-nome">{{rotulo}}</span>
+        <span class="berserkr-atributo-valor">{{sinal valor}}</span>
+      </div>
+      <input class="berserkr-atributo-input" type="number" name="system.atributos.{{chave}}.value" value="{{valor}}" min="-3" max="6"/>
+      {{/each}}
+    </div>
+  </header>
+
+  <div class="berserkr-ragnarok">
+    <span class="odin">ᚨ {{localize 'BERSERKR.Odin'}}</span>
+    {{#if isGM}}<button type="button" class="ragnarok-mover" data-delta="-1">◀</button>{{/if}}
+    <span class="berserkr-ragnarok-valor">{{ragnarok}}</span>
+    {{#if isGM}}<button type="button" class="ragnarok-mover" data-delta="1">▶</button>{{/if}}
+    <span class="loki">{{localize 'BERSERKR.Loki'}} ᚱ</span>
+    <span class="berserkr-ragnarok-titulo">{{localize 'BERSERKR.Ragnarok'}}</span>
+  </div>
+
+  <nav class="sheet-tabs tabs" data-group="primary">
+    <a class="item" data-tab="caracteristicas">{{localize 'BERSERKR.Caracteristicas'}}</a>
+    <a class="item" data-tab="equipamentos">{{localize 'BERSERKR.Equipamentos'}}</a>
+    <a class="item" data-tab="combate">{{localize 'BERSERKR.Combate'}}</a>
+    <a class="item" data-tab="sagas">{{localize 'BERSERKR.Sagas'}}</a>
+  </nav>
+
+  <section class="sheet-body">
+    <div class="tab" data-group="primary" data-tab="caracteristicas">
+      <h3>{{localize 'BERSERKR.Classe'}}</h3>
+      <ol class="berserkr-lista">
+        {{#each classes}}<li data-item-id="{{id}}"><img src="{{img}}"/><span>{{name}}</span>
+          <a class="item-edit"><i class="fas fa-edit"></i></a><a class="item-delete"><i class="fas fa-trash"></i></a></li>{{/each}}
+      </ol>
+      <button type="button" class="item-create" data-type="class">+ {{localize 'BERSERKR.Classe'}}</button>
+      <h3>{{localize 'BERSERKR.Caracteristicas'}}</h3>
+      <ol class="berserkr-lista">
+        {{#each caracteristicas}}<li data-item-id="{{id}}"><img src="{{img}}"/><span>{{name}}</span>
+          <a class="item-edit"><i class="fas fa-edit"></i></a><a class="item-delete"><i class="fas fa-trash"></i></a></li>{{/each}}
+      </ol>
+      <button type="button" class="item-create" data-type="feat">+ {{localize 'BERSERKR.Caracteristicas'}}</button>
+      <h3>{{localize 'BERSERKR.Runas'}}</h3>
+      <ol class="berserkr-lista">
+        {{#each runasItens}}<li data-item-id="{{id}}"><img src="{{img}}"/><span>{{name}}</span>
+          <button type="button" class="runa-conjurar">{{localize 'BERSERKR.Conjurar'}}</button>
+          <a class="item-edit"><i class="fas fa-edit"></i></a><a class="item-delete"><i class="fas fa-trash"></i></a></li>{{/each}}
+      </ol>
+      <button type="button" class="item-create" data-type="rune">+ {{localize 'BERSERKR.Runas'}}</button>
+      <h3>{{localize 'BERSERKR.Condicoes'}}</h3>
+      <input name="system.condicoes" type="text" value="{{system.condicoes}}"/>
+      <h3>{{localize 'BERSERKR.Descricao'}}</h3>
+      <textarea name="system.descricao" rows="4">{{system.descricao}}</textarea>
+    </div>
+
+    <div class="tab" data-group="primary" data-tab="equipamentos">
+      <p class="berserkr-carga">{{localize 'BERSERKR.Carga'}}: {{cargaAtual}} / {{cargaMax}}</p>
+      <h3>{{localize 'BERSERKR.Armas'}}</h3>
+      <ol class="berserkr-lista">
+        {{#each armas}}<li data-item-id="{{id}}"><img src="{{img}}"/><span>{{name}} ({{system.dano}})</span>
+          <a class="item-equip {{#if system.equipado}}equipado{{/if}}"><i class="fas fa-shield-halved"></i></a>
+          <a class="item-edit"><i class="fas fa-edit"></i></a><a class="item-delete"><i class="fas fa-trash"></i></a></li>{{/each}}
+      </ol>
+      <button type="button" class="item-create" data-type="weapon">+ {{localize 'BERSERKR.Armas'}}</button>
+      <h3>{{localize 'BERSERKR.Armadura'}}</h3>
+      <ol class="berserkr-lista">
+        {{#each armaduras}}<li data-item-id="{{id}}"><img src="{{img}}"/><span>{{name}} — cat. {{system.categoria}} ({{system.reducao}})</span>
+          <a class="item-equip {{#if system.equipado}}equipado{{/if}}"><i class="fas fa-shield-halved"></i></a>
+          <a class="item-edit"><i class="fas fa-edit"></i></a><a class="item-delete"><i class="fas fa-trash"></i></a></li>{{/each}}
+      </ol>
+      <button type="button" class="item-create" data-type="armor">+ {{localize 'BERSERKR.Armadura'}}</button>
+      <h3>{{localize 'BERSERKR.Diversos'}}</h3>
+      <ol class="berserkr-lista">
+        {{#each equipamentos}}<li data-item-id="{{id}}"><img src="{{img}}"/><span>{{name}} ×{{system.quantidade}}</span>
+          <a class="item-edit"><i class="fas fa-edit"></i></a><a class="item-delete"><i class="fas fa-trash"></i></a></li>{{/each}}
+      </ol>
+      <button type="button" class="item-create" data-type="gear">+ {{localize 'BERSERKR.Diversos'}}</button>
+    </div>
+
+    <div class="tab" data-group="primary" data-tab="combate">
+      <div class="berserkr-acoes">
+        <button type="button" class="acao-defender">{{localize 'BERSERKR.Defender'}} (Agilidade CD12)</button>
+        <button type="button" class="acao-aparar">{{localize 'BERSERKR.Aparar'}} (Fortitude CD15)</button>
+      </div>
+      <h3>{{localize 'BERSERKR.Armas'}}</h3>
+      <ol class="berserkr-lista">
+        {{#each armas}}{{#if system.equipado}}<li data-item-id="{{id}}"><img src="{{img}}"/>
+          <span>{{name}} ({{system.dano}})</span>
+          <button type="button" class="arma-atacar">{{localize 'BERSERKR.Atacar'}}</button></li>{{/if}}{{/each}}
+      </ol>
+      <h3>{{localize 'BERSERKR.Armadura'}}</h3>
+      <ol class="berserkr-lista">
+        {{#each armaduras}}{{#if system.equipado}}<li data-item-id="{{id}}"><img src="{{img}}"/>
+          <span>{{name}} — cat. {{system.categoria}} ({{system.reducao}})</span></li>{{/if}}{{/each}}
+      </ol>
+    </div>
+
+    <div class="tab" data-group="primary" data-tab="sagas">
+      <textarea name="system.sagas" rows="18" placeholder="Escreva aqui as sagas do personagem...">{{system.sagas}}</textarea>
+    </div>
+  </section>
+</form>

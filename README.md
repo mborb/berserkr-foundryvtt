@@ -18,7 +18,13 @@ Mörk Borg ou com a Foundry Gaming LLC.
 
 ## Status
 
-Em desenvolvimento. Primeira versão jogável em breve.
+**v0.1.0 — piloto jogável:** ficha de personagem (Características / Equipamentos /
+Combate / Sagas), ficha de inimigo, testes d20 + atributo contra CD com
+vantagem/desvantagem, Destinos, runas, descanso, aprimoramento, Quebrado e
+medidor do Ragnarök (Odin à esquerda, Loki à direita). PT-BR e EN.
+
+Itens de exemplo devem ser cadastrados por você a partir do seu livro —
+este sistema não traz conteúdo de nenhum livro.
 
 ## Licença
 
