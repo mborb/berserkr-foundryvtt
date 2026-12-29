@@ -386,3 +386,21 @@ Hooks.on("createItem", async (item) => {
     await aplicarClasse(actor, item);
   }
 });
+
+// Medalhão do corvo como símbolo de jogo pausado (asset do sistema,
+// funciona em qualquer mundo, com ou sem módulo de conteúdo).
+Hooks.on("renderPause", (app, html) => {
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  const img = root?.querySelector?.("img") ?? document.querySelector("#pause img");
+  if (img) {
+    img.src = "systems/berserkr/assets/simbolo-pausa-turquesa.png";
+    img.classList.add("berserkr-pause-medalhao");
+    img.alt = game.i18n.localize("BERSERKR.JogoPausado");
+  }
+  const legenda = root?.querySelector?.("figcaption, .pause-text, span")
+    ?? document.querySelector("#pause figcaption");
+  if (legenda) {
+    legenda.textContent = game.i18n.localize("BERSERKR.JogoPausado");
+    legenda.classList.add("berserkr-pause-texto");
+  }
+});

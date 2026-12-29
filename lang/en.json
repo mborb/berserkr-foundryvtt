@@ -63,7 +63,8 @@
     "CargaFormula": "Capacity: Might + 8 normal-sized items",
     "AplicarClasse": "Apply class",
     "ClasseAplicada": "Class applied",
-    "ApararFormula": "Parry: Fortitude test against attack DR + 3"
+    "ApararFormula": "Parry: Fortitude test against attack DR + 3",
+    "JogoPausado": "Game Paused"
   },
   "TYPES": {
     "Actor": {

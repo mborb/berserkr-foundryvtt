@@ -63,7 +63,8 @@
     "CargaFormula": "Capacidade: Força + 8 itens de tamanho normal",
     "AplicarClasse": "Aplicar classe",
     "ClasseAplicada": "Classe aplicada",
-    "ApararFormula": "Aparar: Teste de Fortitude contra a CD do ataque + 3"
+    "ApararFormula": "Aparar: Teste de Fortitude contra a CD do ataque + 3",
+    "JogoPausado": "Jogo Pausado"
   },
   "TYPES": {
     "Actor": {
