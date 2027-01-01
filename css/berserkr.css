@@ -1,4 +1,4 @@
-/* BERSERKR v0.2.0 — ficha híbrida: base minimalista sombria,
+/* BERSERKR v0.2.1 — ficha híbrida: base minimalista sombria,
    moldura/medidor discretos, botões de ação no Combate.
    Fonte de títulos "Berserkr Runes" (original, OFL, embutida em fonts/),
    com Georgia de reserva. Corpo em fonte legível. CSS original. */
@@ -138,6 +138,7 @@
 
 /* ---------- medidor do Ragnarök ---------- */
 .berserkr-ragnarok {
+  box-sizing: border-box; width: 100%; max-width: 100%; overflow: hidden;
   border: 1px solid var(--berserkr-painel-borda); border-radius: 12px;
   background: linear-gradient(90deg, rgba(25, 184, 176, .13), rgba(0, 0, 0, .35) 45%, rgba(224, 72, 58, .13));
   padding: 7px 16px 10px;
@@ -154,18 +155,21 @@
   text-shadow: 0 0 10px rgba(25, 184, 176, .8);
 }
 .berserkr-ragnarok-linha {
-  display: flex; align-items: center; gap: 12px; margin-top: 5px;
+  display: flex; align-items: center; gap: 8px; margin-top: 5px;
+  width: 100%; max-width: 100%; box-sizing: border-box;
 }
 .berserkr-ragnarok-extremo {
+  flex: 0 0 46px; min-width: 0; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; gap: 0;
   font-family: var(--berserkr-titulos); letter-spacing: 2px; text-transform: uppercase;
   font-size: 12px; white-space: nowrap;
 }
-.berserkr-ragnarok-extremo .berserkr-ragnarok-simbolo { font-size: 19px; line-height: 1.1; }
+.berserkr-ragnarok-icone { width: 34px; height: 44px; object-fit: contain; filter: drop-shadow(0 0 6px rgba(25, 184, 176, .45)); }
+.berserkr-ragnarok .loki .berserkr-ragnarok-icone { filter: drop-shadow(0 0 6px rgba(224, 72, 58, .5)); }
 .berserkr-ragnarok .odin { color: var(--berserkr-turquesa-claro); }
 .berserkr-ragnarok .loki { color: var(--berserkr-loki-claro); }
 .berserkr-ragnarok-trilho {
-  position: relative; flex: 1; height: 12px; border-radius: 999px;
+  position: relative; flex: 1 1 0; min-width: 0; height: 12px; border-radius: 999px;
   border: 1px solid rgba(232, 246, 244, .25);
   background:
     repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), rgba(4, 17, 20, .65) calc(5% - 1px) 5%),
@@ -178,11 +182,11 @@
   background: var(--berserkr-turquesa-palido);
   box-shadow: 0 0 10px rgba(127, 231, 222, .95), 0 0 3px rgba(127, 231, 222, 1);
 }
-.berserkr-ragnarok .ragnarok-mover { padding: 2px 9px; border-radius: 999px; flex: 0 0 auto; }
+.berserkr-ragnarok .ragnarok-mover { padding: 2px 8px; border-radius: 999px; flex: 0 0 auto; min-width: 30px; }
 
 /* ---------- atributos d20 ---------- */
 .berserkr-atributos {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
 }
 .berserkr-atributo {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
@@ -194,24 +198,15 @@
   box-shadow: 0 0 16px rgba(25, 184, 176, .25);
 }
 .berserkr-atributo .atributo-rolar {
-  width: 84px; height: 92px; padding: 0; cursor: pointer;
+  width: 88px; max-width: 100%; height: 96px; padding: 0; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  clip-path: polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%);
-  background:
-    linear-gradient(115deg, transparent 49.4%, rgba(4, 40, 43, .45) 49.4% 50.6%, transparent 50.6%),
-    linear-gradient(65deg, transparent 49.4%, rgba(4, 40, 43, .45) 49.4% 50.6%, transparent 50.6%),
-    linear-gradient(180deg, transparent 49.4%, rgba(4, 40, 43, .4) 49.4% 50.6%, transparent 50.6%),
-    linear-gradient(160deg, var(--berserkr-turquesa-palido), var(--berserkr-turquesa) 55%, #0e7a74);
+  background: url('../assets/d20-turquesa.png') center / contain no-repeat;
   border: none; color: var(--berserkr-escuro);
   filter: drop-shadow(0 0 7px rgba(25, 184, 176, .45));
 }
 .berserkr-atributo .atributo-rolar:hover { filter: brightness(1.13) drop-shadow(0 0 11px rgba(25, 184, 176, .8)); }
 .berserkr-atributo.maior .atributo-rolar {
-  background:
-    linear-gradient(115deg, transparent 49.4%, rgba(127, 231, 222, .5) 49.4% 50.6%, transparent 50.6%),
-    linear-gradient(65deg, transparent 49.4%, rgba(127, 231, 222, .5) 49.4% 50.6%, transparent 50.6%),
-    linear-gradient(180deg, transparent 49.4%, rgba(127, 231, 222, .45) 49.4% 50.6%, transparent 50.6%),
-    linear-gradient(160deg, #123a3d, #02090b 60%, #000);
+  background-image: url('../assets/d20-preto.png');
   color: var(--berserkr-turquesa-claro);
   filter: drop-shadow(0 0 12px rgba(25, 184, 176, .85));
 }
@@ -420,7 +415,7 @@
   .berserkr-topo { grid-template-columns: 1fr 104px; }
   .berserkr-classe-reino { grid-column: 1 / -1; }
   .berserkr-retrato-anel { width: 104px; height: 104px; }
-  .berserkr-atributos { grid-template-columns: repeat(3, 1fr); }
+  .berserkr-atributos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .berserkr-vital, .berserkr-recursos-grade, .berserkr-combate-defesas { grid-template-columns: 1fr; }
   .berserkr-nome { font-size: 27px; }
 }

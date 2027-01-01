@@ -18,13 +18,22 @@ Mörk Borg ou com a Foundry Gaming LLC.
 
 ## Status
 
-**v0.2.0 — piloto jogável:** ficha de personagem (Características / Equipamentos /
+**v0.2.1 — piloto jogável:** ficha de personagem (Características / Equipamentos /
 Combate / Sagas), ficha de inimigo, testes d20 + atributo contra CD com
 vantagem/desvantagem, Destinos, runas, descanso, aprimoramento, Quebrado,
 medidor do Ragnarök (Odin à esquerda, Loki à direita), símbolo de pausa
 (corvo e anel de runas), tema Dice So Nice e cena do Ragnarök. PT-BR e EN.
 
 ## Changelog
+
+### v0.2.1
+
+- Atributos e medidor do Ragnarök usam recortes da arte gerada no Gemini
+  (`assets/d20-turquesa.png`, `assets/d20-preto.png`, `assets/odin.png`,
+  `assets/loki.png`) em vez de desenho por CSS: d20 turquesa nos atributos,
+  d20 preto no maior atributo, Odin e Loki ilustrados nas pontas do medidor.
+- Medidor do Ragnarök contido no cartão em qualquer largura de ficha
+  (trilho flexível com largura mínima zero, extremos e botões sempre visíveis).
 
 ### v0.2.0
 
@@ -75,4 +84,5 @@ este sistema não traz conteúdo de nenhum livro.
 Código sob licença MIT. Fonte Berserkr Runes sob SIL OFL 1.1 (ver
 `fonts/LICENSE-BerserkrRunes.txt`). Artes e conceitos visuais gerados por IA
 (Gemini) a pedido do autor do projeto: conceitos da ficha de personagem, o
-tabuleiro do Ragnarök colorido e o símbolo de pausa (corvo e anel de runas).
+tabuleiro do Ragnarök colorido, o símbolo de pausa (corvo e anel de runas)
+  e os recortes de d20/Odin/Loki usados na ficha.
