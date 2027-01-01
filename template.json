@@ -39,7 +39,14 @@
       "destinos": {
         "value": 1,
         "max": 2,
-        "dado": "d2"
+        "dado": "d2",
+        "opcoes": {
+          "danoMaximo": false,
+          "rerrolagem": false,
+          "menosD6": false,
+          "cdMenos4": false,
+          "ignorarCritico": false
+        }
       },
       "runas": {
         "value": 0,
@@ -47,6 +54,12 @@
       },
       "bugigangas": 0,
       "condicoes": "",
+      "condicoesLista": {
+        "quebrado": false,
+        "sangrando": false,
+        "envenenado": false,
+        "cansado": false
+      },
       "sagas": ""
     },
     "enemy": {

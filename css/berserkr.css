@@ -1,169 +1,426 @@
-/* BERSERKR — identidade turquesa/preto, knotwork e runas (CSS original) */
-/* Fonte Norse (Joël Carrouché): a licença permite embutir em aplicações,
-   mas proíbe redistribuir o arquivo da fonte. Por isso o sistema NÃO
-   distribui o .otf: usa a Norse instalada localmente ou, se o mestre
-   colocar Norse.otf/Norsebold.otf em systems/berserkr/fonts/ no próprio
-   servidor (uso pessoal), carrega de lá. Sem a fonte, cai para Georgia. */
+/* BERSERKR v0.2.0 — ficha híbrida: base minimalista sombria,
+   moldura/medidor discretos, botões de ação no Combate.
+   Fonte de títulos "Berserkr Runes" (original, OFL, embutida em fonts/),
+   com Georgia de reserva. Corpo em fonte legível. CSS original. */
 @font-face {
-  font-family: "Norse";
-  src: local("Norse"), local("Norse Regular"),
-       url("../fonts/Norse.otf") format("opentype");
-  font-weight: normal; font-display: swap;
+  font-family: 'Berserkr Runes';
+  src: url('../fonts/berserkr-runes.woff2') format('woff2'),
+       url('../fonts/berserkr-runes.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
-@font-face {
-  font-family: "Norse";
-  src: local("Norse Bold"), local("Norsebold"),
-       url("../fonts/Norsebold.otf") format("opentype");
-  font-weight: bold; font-display: swap;
+:root {
+  --berserkr-fundo: #06171b;
+  --berserkr-painel: rgba(10, 38, 42, .72);
+  --berserkr-painel-borda: rgba(64, 224, 208, .28);
+  --berserkr-turquesa: #19b8b0;
+  --berserkr-turquesa-claro: #7fe7de;
+  --berserkr-turquesa-palido: #aef3ec;
+  --berserkr-texto: #e8f6f4;
+  --berserkr-texto-suave: #9fd8d2;
+  --berserkr-escuro: #04282b;
+  --berserkr-loki: #e0483a;
+  --berserkr-loki-claro: #ff8a6b;
+  --berserkr-titulos: 'Berserkr Runes', Georgia, serif;
 }
 .berserkr.sheet .window-content,
 .berserkr-window .window-content {
-  background: #04181a url("../assets/fundo-ficha-escuro.jpg") center/cover no-repeat;
-  color: #e8f6f4;
-  font-family: Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(25, 184, 176, .14), transparent 60%),
+    radial-gradient(90% 60% at 100% 110%, rgba(224, 72, 58, .07), transparent 55%),
+    repeating-linear-gradient(45deg, rgba(127, 231, 222, .016) 0 2px, transparent 2px 9px),
+    linear-gradient(170deg, #081e23, var(--berserkr-fundo) 55%, #041114);
+  color: var(--berserkr-texto);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 .berserkr.sheet .window-content { overflow: hidden; display: flex; flex-direction: column; }
-.berserkr-ficha { padding: 6px; display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.berserkr-ficha .sheet-body { overflow-y: auto; flex: 1; min-height: 0; padding-right: 4px; }
-.berserkr-ficha h3 {
-  color: #7fe7de; letter-spacing: 2px; text-transform: uppercase;
-  border-bottom: 2px solid #0e6f6a; padding-bottom: 2px; margin: 10px 0 6px;
-  text-shadow: 0 0 8px rgba(25,184,176,.55);
+.berserkr-ficha {
+  padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px;
+  height: 100%; min-height: 0; overflow-y: auto; box-sizing: border-box;
+  border: 1px solid rgba(64, 224, 208, .35); border-radius: 6px;
+  box-shadow: inset 0 0 0 4px rgba(4, 17, 20, .9), inset 0 0 0 5px rgba(64, 224, 208, .18);
 }
+.berserkr-ficha h3 {
+  font-family: var(--berserkr-titulos); color: var(--berserkr-turquesa-claro);
+  letter-spacing: 2px; text-transform: uppercase; font-size: 14px;
+  border-bottom: 1px solid rgba(25, 184, 176, .45);
+  padding-bottom: 3px; margin: 12px 0 7px;
+}
+.berserkr-painel h3 { border-bottom: none; margin: 0 0 6px; font-size: 12px; }
 .berserkr-ficha input, .berserkr-ficha textarea, .berserkr-ficha select,
 .berserkr-dialog input, .berserkr-dialog select {
-  background: rgba(0,0,0,.55); color: #e8f6f4;
-  border: 1px solid #0e6f6a; border-radius: 6px; padding: 4px 6px;
+  background: rgba(0, 0, 0, .45); color: var(--berserkr-texto);
+  border: 1px solid rgba(25, 184, 176, .5); border-radius: 6px; padding: 4px 7px;
+  font-family: inherit;
 }
 .berserkr-ficha input:focus, .berserkr-ficha textarea:focus {
-  border-color: #19b8b0; box-shadow: 0 0 8px rgba(25,184,176,.6); outline: none;
+  border-color: var(--berserkr-turquesa);
+  box-shadow: 0 0 8px rgba(25, 184, 176, .55); outline: none;
 }
-.berserkr-topo {
-  display: flex; gap: 12px; position: sticky; top: 0; z-index: 5;
-  background: rgba(4,24,26,.94); padding: 6px 4px 8px; border-radius: 0 0 12px 12px;
+.berserkr-ficha textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.berserkr-rotulo {
+  display: block; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--berserkr-texto-suave); margin: 0 0 2px;
 }
-.berserkr-retrato {
-  width: 96px; height: 96px; flex: 0 0 96px; object-fit: cover; border-radius: 12px;
-  border: 2px solid #19b8b0; box-shadow: 0 0 16px rgba(25,184,176,.45);
-}
-.berserkr-identidade { flex: 1; min-width: 0; }
-.berserkr-runas-topo { text-align: center; color: #7fe7de; letter-spacing: 6px; font-size: 12px; }
-.berserkr-nome {
-  width: 100%; font-size: 22px; font-weight: bold; letter-spacing: 2px;
-  color: #aef3ec !important; background: transparent !important; border: none !important;
-  border-bottom: 3px solid #19b8b0 !important; border-radius: 0 !important;
-  text-shadow: 0 0 12px rgba(25,184,176,.7);
-}
-.berserkr-linha { display: flex; gap: 8px; margin-top: 6px; }
-.berserkr-linha input { flex: 1; }
-.berserkr-recursos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.berserkr-recursos label {
-  background: rgba(0,0,0,.4); border: 1px solid #0e6f6a; border-radius: 10px;
-  padding: 4px 8px; font-size: 11px; letter-spacing: 1px; color: #7fe7de;
-  display: flex; flex-direction: column; gap: 2px;
-}
-.berserkr-recursos input { width: 46px; text-align: center; font-size: 15px; font-weight: bold; }
-.berserkr-recursos .berserkr-dado { width: 40px; }
-.berserkr-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.berserkr-ficha button, .berserkr-window button {
-  background: linear-gradient(180deg, #0e6f6a, #083f42); color: #e8f6f4;
-  border: 1px solid #19b8b0; border-radius: 8px; padding: 5px 12px;
-  letter-spacing: 1px; cursor: pointer; font-family: inherit;
-}
-.berserkr-ficha button:hover { box-shadow: 0 0 10px rgba(25,184,176,.8); color: #fff; }
-.berserkr-atributos { display: flex; flex-direction: column; gap: 4px; flex: 0 0 132px; }
-.berserkr-atributo { display: flex; gap: 4px; align-items: stretch; }
-.berserkr-atributo .atributo-rolar {
-  flex: 1; background: linear-gradient(160deg, #aef3ec, #19b8b0) !important; color: #04282b !important;
-  border-radius: 10px; padding: 3px 8px; cursor: pointer; text-align: center;
-  border: 2px solid #04282b !important; box-shadow: inset 0 0 0 2px rgba(4,40,43,.35);
-}
-.berserkr-atributo .atributo-rolar:hover { filter: brightness(1.12); }
-.berserkr-atributo-nome { display: block; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; }
-.berserkr-atributo-valor { display: block; font-size: 19px; font-weight: bold; line-height: 1.05; }
-.berserkr-atributo-input { width: 42px; text-align: center; align-self: center; }
-.berserkr-ragnarok {
-  margin: 8px auto 2px; padding: 4px 14px 7px; border: 1px solid #0e6f6a; border-radius: 16px;
-  background: rgba(0,0,0,.45); text-align: center; width: fit-content; max-width: 100%;
-}
-.berserkr-ragnarok-titulo { display: block; font-size: 12px; letter-spacing: 4px; color: #9fd8d2; text-transform: uppercase; }
-.berserkr-ragnarok-linha {
-  display: grid; grid-template-columns: auto auto 44px auto auto; align-items: center;
-  gap: 10px; justify-content: center; white-space: nowrap; letter-spacing: 2px; font-size: 15px;
-}
-.berserkr-ragnarok .odin { color: #7fe7de; white-space: nowrap; }
-.berserkr-ragnarok .loki { color: #ff9a5c; white-space: nowrap; }
-.berserkr-ragnarok .ragnarok-mover { padding: 2px 10px; }
-.berserkr-ragnarok-valor {
-  background: #19b8b0; color: #04282b; font-weight: bold; border-radius: 999px;
-  min-width: 44px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 12px rgba(25,184,176,.8); font-size: 16px;
-}
-.berserkr.sheet .sheet-tabs { border-top: 2px solid #0e6f6a; border-bottom: 2px solid #0e6f6a; margin-top: 8px; }
-.berserkr.sheet .sheet-tabs .item { color: #9fd8d2; letter-spacing: 2px; text-transform: uppercase; padding: 6px 10px; }
-.berserkr.sheet .sheet-tabs .item.active { color: #04282b; background: #19b8b0; border-radius: 8px 8px 0 0; font-weight: bold; }
-.berserkr-lista { list-style: none; margin: 0; padding: 0; }
-.berserkr-lista li {
-  display: flex; align-items: center; gap: 8px; padding: 4px 6px;
-  border-bottom: 1px solid rgba(25,184,176,.25); background: rgba(0,0,0,.3);
-}
-.berserkr-lista img { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #0e6f6a; }
-.berserkr-lista span { flex: 1; }
-.berserkr-lista a { color: #7fe7de; cursor: pointer; }
-.berserkr-lista a.equipado { color: #aef3ec; text-shadow: 0 0 8px rgba(25,184,176,.9); }
-.berserkr-carga { color: #7fe7de; letter-spacing: 1px; }
-.berserkr-card {
-  background: linear-gradient(160deg, #06282b, #0a3a3e 60%, #04181a);
-  border: 2px solid #19b8b0; border-radius: 12px; padding: 10px 14px;
-  color: #e8f6f4; text-align: center; box-shadow: 0 0 16px rgba(25,184,176,.35);
-  font-family: Georgia, serif;
-}
-.berserkr-card-runes { color: #7fe7de; letter-spacing: 5px; font-size: 11px; }
-.berserkr-card h3 { color: #aef3ec; letter-spacing: 2px; margin: 4px 0; border: none; }
-.berserkr-result { font-size: 40px; font-weight: bold; color: #aef3ec; text-shadow: 0 0 14px rgba(25,184,176,.8); }
-.berserkr-result.critico { color: #7fe7de; }
-.berserkr-result.desastre, .berserkr-verdict.desastre, .berserkr-verdict.falha { color: #ff9a5c; }
-.berserkr-verdict { letter-spacing: 3px; text-transform: uppercase; font-weight: bold; }
-.berserkr-verdict.sucesso, .berserkr-verdict.critico { color: #7fe7de; }
-.berserkr-formula { color: #9fd8d2; font-size: 12px; }
-.berserkr-card ul { text-align: left; }
+.berserkr-nota { color: var(--berserkr-texto-suave); font-size: 12px; margin: 6px 0 0; }
+.berserkr-formula-nota { color: var(--berserkr-texto-suave); font-size: 12px; }
 
-/* botoes de criar item: compactos, nunca largura inteira */
-.berserkr-ficha .item-create, .berserkr-ficha .classe-aplicar {
-  width: auto; align-self: flex-start; padding: 3px 12px; font-size: 13px; margin: 4px 0 2px;
+/* ---------- topo: classe/reino | nome/descrição | retrato ---------- */
+.berserkr-topo {
+  display: grid; grid-template-columns: 168px 1fr 128px; gap: 18px; align-items: start;
+}
+.berserkr-topo-inimigo { grid-template-columns: 1fr 128px; }
+.berserkr-topo-item { grid-template-columns: 88px 1fr; }
+.berserkr-classe-reino, .berserkr-identidade { min-width: 0; }
+.berserkr-classe {
+  width: 100%; box-sizing: border-box; font-family: var(--berserkr-titulos);
+  font-size: 26px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--berserkr-texto) !important; background: transparent !important;
+  border: none !important; border-radius: 0 !important; padding: 0 0 2px !important;
+}
+.berserkr-reino {
+  width: 100%; box-sizing: border-box; margin-bottom: 2px;
+  background: transparent !important; border: none !important;
+  border-bottom: 1px solid rgba(25, 184, 176, .35) !important; border-radius: 0 !important;
+  color: var(--berserkr-texto-suave) !important; padding: 1px 0 3px !important;
+}
+.berserkr-classe-reino .berserkr-rotulo:nth-of-type(2) { margin-top: 8px; }
+.berserkr-nome {
+  width: 100%; box-sizing: border-box; font-family: var(--berserkr-titulos);
+  font-size: 34px; line-height: 1.1; letter-spacing: 1px;
+  color: var(--berserkr-texto) !important; background: transparent !important;
+  border: none !important; border-radius: 0 !important; padding: 0 0 2px !important;
+  text-shadow: 0 0 14px rgba(25, 184, 176, .35);
+}
+.berserkr-descricao {
+  background: transparent !important; border: none !important; border-radius: 0 !important;
+  padding: 0 !important; color: var(--berserkr-texto-suave) !important; font-size: 13.5px;
+}
+.berserkr-retrato-anel { position: relative; width: 128px; height: 128px; justify-self: end; }
+.berserkr-retrato-anel-pequeno { width: 88px; height: 88px; justify-self: start; }
+.berserkr-retrato {
+  position: absolute; inset: 11px; width: calc(100% - 22px); height: calc(100% - 22px);
+  object-fit: cover; border-radius: 50%; cursor: pointer;
+  border: 2px solid var(--berserkr-turquesa);
+  box-shadow: 0 0 18px rgba(25, 184, 176, .45), inset 0 0 12px rgba(0, 0, 0, .6);
+}
+.berserkr-retrato-anel-pequeno .berserkr-retrato { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+.berserkr-anel-runas {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  animation: berserkr-anel-giro 90s linear infinite;
+}
+.berserkr-anel-runas text {
+  fill: var(--berserkr-turquesa-claro); font-size: 10.5px; letter-spacing: 3.5px;
+  text-shadow: 0 0 6px rgba(25, 184, 176, .8);
+}
+@keyframes berserkr-anel-giro { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .berserkr-anel-runas { animation: none; } }
+
+/* ---------- abas pílula ---------- */
+.berserkr.sheet .sheet-tabs.berserkr-abas {
+  display: flex; gap: 6px; border: none; margin: 2px 0 0; flex-wrap: wrap;
+}
+.berserkr.sheet .sheet-tabs.berserkr-abas .item {
+  font-family: var(--berserkr-titulos); letter-spacing: 2px; text-transform: uppercase;
+  font-size: 13px; color: var(--berserkr-texto-suave); padding: 6px 16px;
+  border: 1px solid rgba(25, 184, 176, .45); border-radius: 999px;
+  background: rgba(0, 0, 0, .3); cursor: pointer;
+}
+.berserkr.sheet .sheet-tabs.berserkr-abas .item:hover { color: var(--berserkr-turquesa-palido); }
+.berserkr.sheet .sheet-tabs.berserkr-abas .item.active {
+  color: var(--berserkr-escuro); background: var(--berserkr-turquesa);
+  border-color: var(--berserkr-turquesa); font-weight: bold;
+  box-shadow: 0 0 12px rgba(25, 184, 176, .55);
 }
 .berserkr-ficha .sheet-body .tab { display: none; }
 .berserkr-ficha .sheet-body .tab.active { display: flex; flex-direction: column; }
-.berserkr-ficha textarea { width: 100%; box-sizing: border-box; }
-.berserkr-formula-nota { color: #9fd8d2; font-size: 12px; letter-spacing: 0; }
-/* dialogo de teste */
+
+/* ---------- medidor do Ragnarök ---------- */
+.berserkr-ragnarok {
+  border: 1px solid var(--berserkr-painel-borda); border-radius: 12px;
+  background: linear-gradient(90deg, rgba(25, 184, 176, .13), rgba(0, 0, 0, .35) 45%, rgba(224, 72, 58, .13));
+  padding: 7px 16px 10px;
+}
+.berserkr-ragnarok-cabecalho {
+  display: flex; align-items: baseline; justify-content: center; gap: 10px;
+}
+.berserkr-ragnarok-titulo {
+  font-family: var(--berserkr-titulos); letter-spacing: 3px; text-transform: uppercase;
+  font-size: 14px; color: var(--berserkr-texto);
+}
+.berserkr-ragnarok-valor {
+  font-family: var(--berserkr-titulos); font-size: 17px; color: var(--berserkr-turquesa-palido);
+  text-shadow: 0 0 10px rgba(25, 184, 176, .8);
+}
+.berserkr-ragnarok-linha {
+  display: flex; align-items: center; gap: 12px; margin-top: 5px;
+}
+.berserkr-ragnarok-extremo {
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  font-family: var(--berserkr-titulos); letter-spacing: 2px; text-transform: uppercase;
+  font-size: 12px; white-space: nowrap;
+}
+.berserkr-ragnarok-extremo .berserkr-ragnarok-simbolo { font-size: 19px; line-height: 1.1; }
+.berserkr-ragnarok .odin { color: var(--berserkr-turquesa-claro); }
+.berserkr-ragnarok .loki { color: var(--berserkr-loki-claro); }
+.berserkr-ragnarok-trilho {
+  position: relative; flex: 1; height: 12px; border-radius: 999px;
+  border: 1px solid rgba(232, 246, 244, .25);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), rgba(4, 17, 20, .65) calc(5% - 1px) 5%),
+    linear-gradient(90deg, var(--berserkr-turquesa), #0d4a4c 42%, #3a2a2a 62%, var(--berserkr-loki));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .7);
+}
+.berserkr-ragnarok-marcador {
+  position: absolute; top: 50%; width: 5px; height: 24px; border-radius: 3px;
+  transform: translate(-50%, -50%);
+  background: var(--berserkr-turquesa-palido);
+  box-shadow: 0 0 10px rgba(127, 231, 222, .95), 0 0 3px rgba(127, 231, 222, 1);
+}
+.berserkr-ragnarok .ragnarok-mover { padding: 2px 9px; border-radius: 999px; flex: 0 0 auto; }
+
+/* ---------- atributos d20 ---------- */
+.berserkr-atributos {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+}
+.berserkr-atributo {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 2px 6px; border-radius: 12px;
+  border: 1px solid transparent;
+}
+.berserkr-atributo.maior {
+  border-color: rgba(64, 224, 208, .5); background: rgba(25, 184, 176, .07);
+  box-shadow: 0 0 16px rgba(25, 184, 176, .25);
+}
+.berserkr-atributo .atributo-rolar {
+  width: 84px; height: 92px; padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  clip-path: polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%);
+  background:
+    linear-gradient(115deg, transparent 49.4%, rgba(4, 40, 43, .45) 49.4% 50.6%, transparent 50.6%),
+    linear-gradient(65deg, transparent 49.4%, rgba(4, 40, 43, .45) 49.4% 50.6%, transparent 50.6%),
+    linear-gradient(180deg, transparent 49.4%, rgba(4, 40, 43, .4) 49.4% 50.6%, transparent 50.6%),
+    linear-gradient(160deg, var(--berserkr-turquesa-palido), var(--berserkr-turquesa) 55%, #0e7a74);
+  border: none; color: var(--berserkr-escuro);
+  filter: drop-shadow(0 0 7px rgba(25, 184, 176, .45));
+}
+.berserkr-atributo .atributo-rolar:hover { filter: brightness(1.13) drop-shadow(0 0 11px rgba(25, 184, 176, .8)); }
+.berserkr-atributo.maior .atributo-rolar {
+  background:
+    linear-gradient(115deg, transparent 49.4%, rgba(127, 231, 222, .5) 49.4% 50.6%, transparent 50.6%),
+    linear-gradient(65deg, transparent 49.4%, rgba(127, 231, 222, .5) 49.4% 50.6%, transparent 50.6%),
+    linear-gradient(180deg, transparent 49.4%, rgba(127, 231, 222, .45) 49.4% 50.6%, transparent 50.6%),
+    linear-gradient(160deg, #123a3d, #02090b 60%, #000);
+  color: var(--berserkr-turquesa-claro);
+  filter: drop-shadow(0 0 12px rgba(25, 184, 176, .85));
+}
+.berserkr-atributo-valor {
+  font-family: var(--berserkr-titulos); font-size: 34px; line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .25);
+}
+.berserkr-atributo.maior .berserkr-atributo-valor { text-shadow: 0 0 12px rgba(127, 231, 222, .9); }
+.berserkr-atributo-nome {
+  font-family: var(--berserkr-titulos); letter-spacing: 2px; text-transform: uppercase;
+  font-size: 14px; color: var(--berserkr-texto); white-space: nowrap;
+}
+.berserkr-atributo-dado {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--berserkr-texto-suave);
+}
+.berserkr-atributo-input { width: 40px; text-align: center; padding: 1px 3px !important; font-size: 12px; }
+
+/* ---------- painéis, PV, condições ---------- */
+.berserkr-painel {
+  border: 1px solid var(--berserkr-painel-borda); border-radius: 12px;
+  background: var(--berserkr-painel); padding: 9px 13px 11px;
+}
+.berserkr-vital { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+.berserkr-vital-inimigo { grid-template-columns: .7fr 1fr; margin-top: 8px; }
+.berserkr-pv-numeros, .berserkr-runas-numeros {
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.berserkr-pv-campo { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.berserkr-pv-campo input, .berserkr-numero-grande, .berserkr-bugigangas-valor {
+  width: 74px; text-align: center; font-family: var(--berserkr-titulos);
+  font-size: 34px; line-height: 1.05; color: var(--berserkr-turquesa-claro) !important;
+  background: transparent !important; border: none !important; padding: 0 !important;
+}
+.berserkr-pv-campo small {
+  font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--berserkr-texto-suave);
+}
+.berserkr-pv-separador {
+  font-family: var(--berserkr-titulos); font-size: 30px; color: var(--berserkr-texto-suave); line-height: 1.15;
+}
+.berserkr-pv-barra {
+  height: 8px; border-radius: 999px; margin-top: 7px; overflow: hidden;
+  background: rgba(0, 0, 0, .55); border: 1px solid rgba(25, 184, 176, .4);
+}
+.berserkr-pv-preenchimento {
+  height: 100%; border-radius: 999px; max-width: 100%;
+  background: linear-gradient(90deg, #0e7a74, var(--berserkr-turquesa), var(--berserkr-turquesa-claro));
+  box-shadow: 0 0 9px rgba(25, 184, 176, .8);
+}
+.berserkr-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.berserkr-check {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13.5px;
+}
+.berserkr-check input[type="checkbox"] {
+  width: 16px; height: 16px; accent-color: var(--berserkr-turquesa); cursor: pointer; margin: 0;
+}
+
+/* ---------- botões e ações ---------- */
+.berserkr-ficha button, .berserkr-window button {
+  background: linear-gradient(180deg, #0e6f6a, #083f42); color: var(--berserkr-texto);
+  border: 1px solid var(--berserkr-turquesa); border-radius: 8px; padding: 5px 13px;
+  letter-spacing: 1px; cursor: pointer; font-family: inherit; font-size: 13px;
+}
+.berserkr-ficha button:hover { box-shadow: 0 0 10px rgba(25, 184, 176, .8); color: #fff; }
+.berserkr-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.berserkr-acoes-gerais button { flex: 1; padding: 7px 10px; }
+.berserkr-ficha .item-create, .berserkr-ficha .classe-aplicar, .berserkr-ficha .runa-conjurar {
+  width: auto; align-self: flex-start; padding: 3px 12px; font-size: 12.5px; margin: 5px 0 2px;
+}
+.berserkr-ficha .classe-aplicar, .berserkr-ficha .runa-conjurar { margin: 0; }
+
+/* ---------- recursos: Destinos / Runas / Bugigangas ---------- */
+.berserkr-recursos-grade { display: grid; grid-template-columns: 1.9fr 1.25fr .75fr; gap: 10px; }
+.berserkr-destinos-topo { display: flex; gap: 16px; margin-bottom: 8px; }
+.berserkr-recurso-campo {
+  display: flex; flex-direction: column; gap: 2px;
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--berserkr-texto-suave);
+}
+.berserkr-recurso-campo input {
+  width: 62px; text-align: center; font-family: var(--berserkr-titulos);
+  font-size: 22px; color: var(--berserkr-turquesa-claro);
+}
+.berserkr-recursos { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+.berserkr-bugigangas-valor { width: 100%; }
+
+/* ---------- listas de itens ---------- */
+.berserkr-lista { list-style: none; margin: 0; padding: 0; }
+.berserkr-lista li {
+  display: flex; align-items: center; gap: 9px; padding: 5px 8px;
+  border: 1px solid rgba(25, 184, 176, .18); border-radius: 9px;
+  background: rgba(0, 0, 0, .28); margin-bottom: 4px;
+}
+.berserkr-lista img { width: 32px; height: 32px; border-radius: 6px; border: 1px solid rgba(25, 184, 176, .5); }
+.berserkr-item-nome { flex: 1; font-size: 14px; }
+.berserkr-item-detalhe { color: var(--berserkr-texto-suave); font-size: 12.5px; }
+.berserkr-lista a { color: var(--berserkr-turquesa-claro); cursor: pointer; padding: 2px 3px; }
+.berserkr-lista a:hover { color: #fff; }
+.berserkr-lista a.item-equip { opacity: .45; }
+.berserkr-lista a.equipado {
+  opacity: 1; color: var(--berserkr-turquesa-palido);
+  text-shadow: 0 0 9px rgba(25, 184, 176, .95);
+}
+.berserkr-carga { display: flex; align-items: baseline; gap: 12px; margin: 0; flex-wrap: wrap; }
+.berserkr-carga-numeros {
+  font-family: var(--berserkr-titulos); font-size: 30px; color: var(--berserkr-turquesa-claro);
+}
+
+/* ---------- combate ---------- */
+.berserkr-combate-defesas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.berserkr-acao-grande {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 10px 12px !important; border-radius: 12px !important;
+}
+.berserkr-acao-titulo {
+  font-family: var(--berserkr-titulos); font-size: 19px; letter-spacing: 2px; text-transform: uppercase;
+}
+.berserkr-acao-sub { font-size: 11.5px; letter-spacing: 1px; color: var(--berserkr-texto-suave); }
+.berserkr-combate-armas {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;
+}
+.berserkr-arma-cartao {
+  border: 1px solid var(--berserkr-painel-borda); border-radius: 12px;
+  background: var(--berserkr-painel); padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.berserkr-arma-cabecalho { display: flex; align-items: center; gap: 9px; }
+.berserkr-arma-cabecalho img { width: 36px; height: 36px; border-radius: 7px; border: 1px solid rgba(25, 184, 176, .5); }
+.berserkr-arma-dano-valor {
+  font-family: var(--berserkr-titulos); font-size: 24px; color: var(--berserkr-turquesa-claro);
+}
+.berserkr-arma-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.berserkr-arma-botoes button {
+  padding: 9px 8px; font-family: var(--berserkr-titulos);
+  font-size: 16px; letter-spacing: 2px; text-transform: uppercase;
+}
+.berserkr-arma-botoes .arma-atacar {
+  background: linear-gradient(180deg, var(--berserkr-turquesa), #0e7a74);
+  color: var(--berserkr-escuro); font-weight: bold;
+}
+.berserkr-sagas { min-height: 300px; font-size: 14px; line-height: 1.5; }
+
+/* ---------- inimigo e item ---------- */
+.berserkr-inimigo .berserkr-nome { border-bottom: 2px solid rgba(224, 72, 58, .55) !important; }
+.berserkr-inimigo .berserkr-anel-runas text { fill: var(--berserkr-loki-claro); }
+.berserkr-campo-texto textarea { background: rgba(0, 0, 0, .35); }
+.berserkr-item-campos { display: flex; flex-direction: column; gap: 8px; }
+.berserkr-item-campos:empty { display: none; }
+.berserkr-campo { display: flex; flex-direction: column; gap: 3px; font-size: 12px; letter-spacing: 1px; color: var(--berserkr-texto-suave); }
+
+/* ---------- cartão de rolagem no chat ---------- */
+.berserkr-card {
+  background: linear-gradient(160deg, #06282b, #0a3a3e 60%, #04181a);
+  border: 2px solid var(--berserkr-turquesa); border-radius: 12px; padding: 10px 14px;
+  color: var(--berserkr-texto); text-align: center; box-shadow: 0 0 16px rgba(25, 184, 176, .35);
+  font-family: Georgia, serif;
+}
+.berserkr-card-runes { color: var(--berserkr-turquesa-claro); letter-spacing: 5px; font-size: 11px; }
+.berserkr-card h3 {
+  font-family: var(--berserkr-titulos);
+  color: var(--berserkr-turquesa-palido); letter-spacing: 2px; margin: 4px 0; border: none;
+}
+.berserkr-result {
+  font-family: var(--berserkr-titulos);
+  font-size: 42px; color: var(--berserkr-turquesa-palido);
+  text-shadow: 0 0 14px rgba(25, 184, 176, .8);
+}
+.berserkr-result.critico { color: var(--berserkr-turquesa-claro); }
+.berserkr-result.desastre, .berserkr-verdict.desastre, .berserkr-verdict.falha { color: var(--berserkr-loki-claro); }
+.berserkr-verdict { letter-spacing: 3px; text-transform: uppercase; font-weight: bold; }
+.berserkr-verdict.sucesso, .berserkr-verdict.critico { color: var(--berserkr-turquesa-claro); }
+.berserkr-formula { color: var(--berserkr-texto-suave); font-size: 12px; }
+.berserkr-card ul { text-align: left; }
+
+/* ---------- diálogo de teste ---------- */
 .berserkr-dialog-window .window-title { font-size: 17px; letter-spacing: 1px; }
 .berserkr-dialog .form-group {
   display: grid; grid-template-columns: 92px 96px; align-items: center; gap: 10px; margin: 6px 0;
 }
-.berserkr-dialog .form-group label { color: #7fe7de; letter-spacing: 1px; }
+.berserkr-dialog .form-group label { color: var(--berserkr-turquesa-claro); letter-spacing: 1px; }
 .berserkr-dialog input, .berserkr-dialog select { width: 96px; text-align: center; }
 
-/* jogo pausado: medalhão do corvo girando devagar */
+/* ---------- jogo pausado: medalhão do corvo girando devagar ---------- */
 #pause img {
   content: url("../assets/simbolo-pausa-turquesa.png");
 }
 #pause img.berserkr-pause-medalhao, #pause.berserkr-pause img {
   width: 180px; height: 180px; object-fit: contain;
-  filter: drop-shadow(0 0 18px rgba(25,184,176,.75));
+  filter: drop-shadow(0 0 18px rgba(25, 184, 176, .75));
   animation: berserkr-pause-giro 24s linear infinite;
 }
 @keyframes berserkr-pause-giro { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  #pause img {
-  content: url("../assets/simbolo-pausa-turquesa.png");
-}
-#pause img.berserkr-pause-medalhao, #pause.berserkr-pause img { animation: none; }
+  #pause img.berserkr-pause-medalhao, #pause.berserkr-pause img { animation: none; }
 }
 #pause figcaption, #pause .pause-text, #pause .berserkr-pause-texto {
   color: #40e0d0; letter-spacing: .35em; text-indent: .35em;
   text-transform: uppercase; text-align: center;
-  font-family: "Norse", Georgia, serif; font-weight: bold;
+  font-family: 'Berserkr Runes', Georgia, serif; font-weight: bold;
   font-size: clamp(28px, 6vw, 54px); line-height: 1.1; margin-top: 10px;
-  text-shadow: 0 0 14px rgba(25,184,176,.85);
+  text-shadow: 0 0 14px rgba(25, 184, 176, .85);
+}
+
+/* ---------- janelas estreitas ---------- */
+@media (max-width: 600px) {
+  .berserkr-topo { grid-template-columns: 1fr 104px; }
+  .berserkr-classe-reino { grid-column: 1 / -1; }
+  .berserkr-retrato-anel { width: 104px; height: 104px; }
+  .berserkr-atributos { grid-template-columns: repeat(3, 1fr); }
+  .berserkr-vital, .berserkr-recursos-grade, .berserkr-combate-defesas { grid-template-columns: 1fr; }
+  .berserkr-nome { font-size: 27px; }
 }

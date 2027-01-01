@@ -1,37 +1,48 @@
 <form class="berserkr-ficha berserkr-item" autocomplete="off">
-  <header class="berserkr-topo">
-    <img class="berserkr-retrato" src="{{item.img}}" data-edit="img" title="{{item.name}}"/>
+  <header class="berserkr-topo berserkr-topo-item">
+    <div class="berserkr-retrato-anel berserkr-retrato-anel-pequeno">
+      <img class="berserkr-retrato" src="{{item.img}}" data-edit="img" title="{{item.name}}"/>
+    </div>
     <div class="berserkr-identidade">
+      <span class="berserkr-rotulo">{{localize 'BERSERKR.Nome'}}</span>
       <input class="berserkr-nome" name="name" type="text" value="{{item.name}}"/>
       <div class="berserkr-recursos">
-        <label>Qtd. <span><input type="number" name="system.quantidade" value="{{system.quantidade}}"/></span></label>
-        <label>Preço ‡ <span><input type="number" name="system.preco" value="{{system.preco}}"/></span></label>
+        <label class="berserkr-recurso-campo">{{localize 'BERSERKR.Quantidade'}}
+          <input type="number" name="system.quantidade" value="{{system.quantidade}}"/></label>
+        <label class="berserkr-recurso-campo">{{localize 'BERSERKR.Preco'}} ‡
+          <input type="number" name="system.preco" value="{{system.preco}}"/></label>
       </div>
     </div>
   </header>
+
+  <div class="berserkr-painel berserkr-item-campos">
   {{#if (eq tipo "weapon")}}
-    <label>{{localize 'BERSERKR.Dano'}} <input name="system.dano" type="text" value="{{system.dano}}"/></label>
-    <label>Habilidade <input name="system.habilidade" type="text" value="{{system.habilidade}}"/></label>
-    <label><input type="checkbox" name="system.distancia" {{#if system.distancia}}checked{{/if}}/> À distância (Astúcia)</label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.Dano'}} <input name="system.dano" type="text" value="{{system.dano}}"/></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.Habilidade'}} <input name="system.habilidade" type="text" value="{{system.habilidade}}"/></label>
+    <label class="berserkr-check"><input type="checkbox" name="system.distancia" {{#if system.distancia}}checked{{/if}}/> {{localize 'BERSERKR.ADistancia'}}</label>
   {{/if}}
   {{#if (eq tipo "armor")}}
-    <label>Categoria (1–4) <input type="number" name="system.categoria" value="{{system.categoria}}" min="1" max="4"/></label>
-    <label>Redução <input name="system.reducao" type="text" value="{{system.reducao}}"/></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.Categoria'}} (1–4) <input type="number" name="system.categoria" value="{{system.categoria}}" min="1" max="4"/></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.Reducao'}} <input name="system.reducao" type="text" value="{{system.reducao}}"/></label>
   {{/if}}
   {{#if (eq tipo "rune")}}
-    <label>Efeito <textarea name="system.efeito" rows="3">{{system.efeito}}</textarea></label>
-    <label><input type="checkbox" name="system.inscrita" {{#if system.inscrita}}checked{{/if}}/> Inscrita</label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.Efeito'}} <textarea name="system.efeito" rows="3">{{system.efeito}}</textarea></label>
+    <label class="berserkr-check"><input type="checkbox" name="system.inscrita" {{#if system.inscrita}}checked{{/if}}/> {{localize 'BERSERKR.Inscrita'}}</label>
   {{/if}}
   {{#if (eq tipo "class")}}
-    <label>{{localize 'BERSERKR.Reino'}} <input name="system.reino" type="text" value="{{system.reino}}"/></label>
-    <label>PV <input name="system.pvFormula" type="text" value="{{system.pvFormula}}"/></label>
-    <label>{{localize 'BERSERKR.Destinos'}} <input name="system.destinosDado" type="text" value="{{system.destinosDado}}"/></label>
-    <label>Equipamento inicial <textarea name="system.equipamento" rows="3">{{system.equipamento}}</textarea></label>
-    <label>Habilidade do reino <textarea name="system.habilidadeReino" rows="3">{{system.habilidadeReino}}</textarea></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.Reino'}} <input name="system.reino" type="text" value="{{system.reino}}"/></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.PV'}} <input name="system.pvFormula" type="text" value="{{system.pvFormula}}"/></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.Destinos'}} <input name="system.destinosDado" type="text" value="{{system.destinosDado}}"/></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.EquipamentoInicial'}} <textarea name="system.equipamento" rows="3">{{system.equipamento}}</textarea></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.HabilidadeReino'}} <textarea name="system.habilidadeReino" rows="3">{{system.habilidadeReino}}</textarea></label>
   {{/if}}
   {{#if (eq tipo "feat")}}
-    <label>Origem <input name="system.origem" type="text" value="{{system.origem}}"/></label>
+    <label class="berserkr-campo">{{localize 'BERSERKR.Origem'}} <input name="system.origem" type="text" value="{{system.origem}}"/></label>
   {{/if}}
-  <h3>{{localize 'BERSERKR.Descricao'}}</h3>
-  <textarea name="system.descricao" rows="8">{{system.descricao}}</textarea>
+  </div>
+
+  <div class="berserkr-painel berserkr-campo-texto">
+    <h3>{{localize 'BERSERKR.Descricao'}}</h3>
+    <textarea name="system.descricao" rows="8">{{system.descricao}}</textarea>
+  </div>
 </form>

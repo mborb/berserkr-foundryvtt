@@ -18,11 +18,27 @@ Mörk Borg ou com a Foundry Gaming LLC.
 
 ## Status
 
-**v0.1.3 — piloto jogável:** ficha de personagem (Características / Equipamentos /
+**v0.2.0 — piloto jogável:** ficha de personagem (Características / Equipamentos /
 Combate / Sagas), ficha de inimigo, testes d20 + atributo contra CD com
 vantagem/desvantagem, Destinos, runas, descanso, aprimoramento, Quebrado,
 medidor do Ragnarök (Odin à esquerda, Loki à direita), símbolo de pausa
 (corvo e anel de runas), tema Dice So Nice e cena do Ragnarök. PT-BR e EN.
+
+## Changelog
+
+### v0.2.0
+
+- Ficha de personagem redesenhada a partir de conceitos visuais gerados no
+  Gemini: maior atributo em destaque, barra de PV, condições marcáveis
+  (Quebrado, Sangrando, Envenenado, Cansado), opções de gasto de Destino
+  marcáveis e medidor do Ragnarök em percentual.
+- Botão de rolar só o dano da arma, sem o teste de ataque.
+- Fonte própria **Berserkr Runes** (OFL 1.1) embarcada em `fonts/` e usada
+  nos títulos, no "Jogo Pausado" e nos temas Dice So Nice — sem depender de
+  fonte instalada no computador.
+- Cena do Ragnarök corrigida para o Foundry 14 (fundo em
+  `levels[0].background`): criar de novo repara a cena vazia criada pela
+  v0.1.3 em vez de duplicar.
 
 ## Dice So Nice (opcional)
 
@@ -42,20 +58,21 @@ Severo) como fundo e grid desligado, pronta para mover um marcador pelas
 casas 1–15 conforme o medidor. A imagem também está em
 `assets/ragnarok-tabuleiro-colorido.jpg` para montar a cena manualmente.
 
-## Fonte Norse no "Jogo Pausado"
+## Fonte Berserkr Runes
 
-O texto de pausa usa a fonte **Norse** (Joël Carrouché), a mesma do tracker.
-A licença da fonte permite embutir em aplicações, mas proíbe redistribuir o
-arquivo — por isso ele não acompanha o sistema. Para ver o texto em Norse,
-instale a fonte no seu computador ou coloque `Norse.otf` e `Norsebold.otf`
-(em uso pessoal) na pasta `fonts/` do sistema no seu servidor. Sem a fonte,
-o texto aparece numa serifada padrão, ainda turquesa e espaçado.
+Os títulos, o texto de "Jogo Pausado" e os números dos temas Dice So Nice
+usam a fonte **Berserkr Runes**, display original desenhada
+programaticamente para este projeto e embarcada em `fonts/`
+(`berserkr-runes.woff2` / `.ttf`). Licença SIL Open Font License 1.1 — ver
+`fonts/LICENSE-BerserkrRunes.txt`. Nada para instalar: funciona em qualquer
+mundo, para todos os jogadores.
 
 Itens de exemplo devem ser cadastrados por você a partir do seu livro —
 este sistema não traz conteúdo de nenhum livro.
 
 ## Licença
 
-Código sob licença MIT. Artes geradas por IA (Gemini) a pedido do autor do
-projeto, incluindo o tabuleiro do Ragnarök colorido e o símbolo de pausa
-(corvo e anel de runas).
+Código sob licença MIT. Fonte Berserkr Runes sob SIL OFL 1.1 (ver
+`fonts/LICENSE-BerserkrRunes.txt`). Artes e conceitos visuais gerados por IA
+(Gemini) a pedido do autor do projeto: conceitos da ficha de personagem, o
+tabuleiro do Ragnarök colorido e o símbolo de pausa (corvo e anel de runas).

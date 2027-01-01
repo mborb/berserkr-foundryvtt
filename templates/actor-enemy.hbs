@@ -1,24 +1,52 @@
 <form class="berserkr-ficha berserkr-inimigo" autocomplete="off">
-  <header class="berserkr-topo">
-    <img class="berserkr-retrato" src="{{actor.img}}" data-edit="img" title="{{actor.name}}"/>
+  <header class="berserkr-topo berserkr-topo-inimigo">
     <div class="berserkr-identidade">
-      <div class="berserkr-runas-topo">ᚦ ᚢ ᚱ ᛁ ᛋ ᚨ ᛉ</div>
-      <input class="berserkr-nome" name="name" type="text" value="{{actor.name}}" placeholder="Nome"/>
-      <div class="berserkr-recursos">
-        <label>{{localize 'BERSERKR.Moral'}}
-          <span><input type="number" name="system.moral" value="{{system.moral}}"/></span></label>
-        <label>{{localize 'BERSERKR.PV'}}
-          <span><input type="number" name="system.hp.value" value="{{system.hp.value}}"/> /
-          <input type="number" name="system.hp.max" value="{{system.hp.max}}"/></span></label>
+      <span class="berserkr-rotulo">{{localize 'BERSERKR.Nome'}}</span>
+      <input class="berserkr-nome" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'BERSERKR.Nome'}}"/>
+      <div class="berserkr-vital berserkr-vital-inimigo">
+        <div class="berserkr-painel berserkr-moral">
+          <h3>{{localize 'BERSERKR.Moral'}}</h3>
+          <input class="berserkr-numero-grande" type="number" name="system.moral" value="{{system.moral}}"/>
+        </div>
+        <div class="berserkr-painel berserkr-pv">
+          <h3>{{localize 'BERSERKR.PV'}}</h3>
+          <div class="berserkr-pv-numeros">
+            <span class="berserkr-pv-campo">
+              <input type="number" name="system.hp.value" value="{{system.hp.value}}"/>
+              <small>{{localize 'BERSERKR.Atuais'}}</small>
+            </span>
+            <span class="berserkr-pv-separador">/</span>
+            <span class="berserkr-pv-campo">
+              <input type="number" name="system.hp.max" value="{{system.hp.max}}"/>
+              <small>{{localize 'BERSERKR.Maximo'}}</small>
+            </span>
+          </div>
+        </div>
       </div>
     </div>
+    <div class="berserkr-retrato-anel">
+      <img class="berserkr-retrato" src="{{actor.img}}" data-edit="img" title="{{actor.name}}"/>
+      <svg class="berserkr-anel-runas" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="berserkr-anel-{{actor.id}}" d="M60,60 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs>
+        <text><textPath href="#berserkr-anel-{{actor.id}}">ᚦ ᚢ ᚱ ᛁ ᛋ ᚨ ᛉ ᚦ ᚢ ᚱ ᛁ ᛋ ᚨ ᛉ ᚦ ᚢ ᚱ ᛁ ᛋ ᚨ ᛉ</textPath></text>
+      </svg>
+    </div>
   </header>
-  <h3>{{localize 'BERSERKR.Ataques'}}</h3>
-  <textarea name="system.ataques" rows="3">{{system.ataques}}</textarea>
-  <h3>{{localize 'BERSERKR.Defesas'}}</h3>
-  <textarea name="system.defesas" rows="3">{{system.defesas}}</textarea>
-  <h3>{{localize 'BERSERKR.Especial'}}</h3>
-  <textarea name="system.especial" rows="3">{{system.especial}}</textarea>
-  <h3>{{localize 'BERSERKR.Descricao'}}</h3>
-  <textarea name="system.descricao" rows="4">{{system.descricao}}</textarea>
+
+  <div class="berserkr-painel berserkr-campo-texto">
+    <h3>{{localize 'BERSERKR.Ataques'}}</h3>
+    <textarea name="system.ataques" rows="3">{{system.ataques}}</textarea>
+  </div>
+  <div class="berserkr-painel berserkr-campo-texto">
+    <h3>{{localize 'BERSERKR.Defesas'}}</h3>
+    <textarea name="system.defesas" rows="3">{{system.defesas}}</textarea>
+  </div>
+  <div class="berserkr-painel berserkr-campo-texto">
+    <h3>{{localize 'BERSERKR.Especial'}}</h3>
+    <textarea name="system.especial" rows="3">{{system.especial}}</textarea>
+  </div>
+  <div class="berserkr-painel berserkr-campo-texto">
+    <h3>{{localize 'BERSERKR.Descricao'}}</h3>
+    <textarea name="system.descricao" rows="4">{{system.descricao}}</textarea>
+  </div>
 </form>

@@ -262,10 +262,38 @@ class BerserkrActorSheet extends ActorSheet {
   getData() {
     const ctx = super.getData();
     ctx.system = this.actor.system;
-    ctx.atributos = ATRIBUTOS.map((chave) => ({
+    const valores = ATRIBUTOS.map((chave) =>
+      this.actor.system.atributos?.[chave]?.value ?? 0);
+    const indiceMaior = valores.indexOf(Math.max(...valores));
+    ctx.atributos = ATRIBUTOS.map((chave, i) => ({
       chave,
       rotulo: game.i18n.localize(ROTULOS[chave]),
-      valor: this.actor.system.atributos?.[chave]?.value ?? 0
+      valor: valores[i],
+      maior: i === indiceMaior
+    }));
+    const hp = this.actor.system.hp ?? {};
+    ctx.hpPct = hp.max > 0
+      ? Math.max(0, Math.min(100, ((hp.value ?? 0) / hp.max) * 100)) : 0;
+    ctx.condicoesLista = [
+      ["quebrado", "BERSERKR.CondicaoQuebrado"],
+      ["sangrando", "BERSERKR.CondicaoSangrando"],
+      ["envenenado", "BERSERKR.CondicaoEnvenenado"],
+      ["cansado", "BERSERKR.CondicaoCansado"]
+    ].map(([chave, rotuloChave]) => ({
+      chave,
+      rotulo: game.i18n.localize(rotuloChave),
+      ativo: !!this.actor.system.condicoesLista?.[chave]
+    }));
+    ctx.destinosOpcoes = [
+      ["danoMaximo", "BERSERKR.DestinoDanoMaximo"],
+      ["rerrolagem", "BERSERKR.DestinoRerrolagem"],
+      ["menosD6", "BERSERKR.DestinoMenosD6"],
+      ["cdMenos4", "BERSERKR.DestinoCdMenos4"],
+      ["ignorarCritico", "BERSERKR.DestinoIgnorarCritico"]
+    ].map(([chave, rotuloChave]) => ({
+      chave,
+      rotulo: game.i18n.localize(rotuloChave),
+      ativo: !!this.actor.system.destinos?.opcoes?.[chave]
     }));
     const itens = this.actor.items.contents;
     ctx.armas = itens.filter((i) => i.type === "weapon");
@@ -281,6 +309,7 @@ class BerserkrActorSheet extends ActorSheet {
       .filter((i) => ["weapon", "armor", "gear"].includes(i.type))
       .reduce((s, i) => s + (Number(i.system.quantidade) || 1), 0);
     ctx.ragnarok = game.settings.get("berserkr", "ragnarok");
+    ctx.ragnarokPct = Math.max(0, Math.min(100, ((ctx.ragnarok + 10) / 20) * 100));
     ctx.isGM = game.user.isGM;
     return ctx;
   }
@@ -319,6 +348,14 @@ class BerserkrActorSheet extends ActorSheet {
           `${game.i18n.localize("BERSERKR.Dano")} — ${arma.name}`,
           arma.system.dano || "d6");
       }
+    });
+    html.find(".arma-dano").click(async (ev) => {
+      const id = ev.currentTarget.closest("[data-item-id]").dataset.itemId;
+      const arma = this.actor.items.get(id);
+      if (!arma) return;
+      await rolarSimples(this.actor,
+        `${game.i18n.localize("BERSERKR.Dano")} — ${arma.name}`,
+        arma.system.dano || "d6");
     });
     html.find(".runa-conjurar").click(async (ev) => {
       const id = ev.currentTarget.closest("[data-item-id]").dataset.itemId;
@@ -527,7 +564,7 @@ export const DSN_COLORSETS = [
     edge: "#04282b",
     texture: "none",
     material: "plastic",
-    font: "Norse, Georgia, serif"
+    font: "Berserkr Runes, Georgia, serif"
   },
   {
     name: "berserkr-d20",
@@ -539,7 +576,7 @@ export const DSN_COLORSETS = [
     edge: "#19b8b0",
     texture: "none",
     material: "plastic",
-    font: "Norse, Georgia, serif"
+    font: "Berserkr Runes, Georgia, serif"
   }
 ];
 
@@ -568,26 +605,69 @@ Hooks.once("diceSoNiceReady", (dice3d) => registrarDiceSoNice(dice3d));
 // ---------------------------------------------------------------------------
 // Cena do Ragnarök: botão nas configurações do sistema (só mestre) que
 // cria a cena com o tabuleiro colorido de fundo e grid desligado.
-export const CENA_RAGNAROK = {
-  name: "Ragnarök",
-  background: { src: "systems/berserkr/assets/ragnarok-tabuleiro-colorido.jpg" },
-  width: 1178,
-  height: 832,
-  padding: 0,
-  backgroundColor: "#082224",
-  grid: { type: 0, size: 100, distance: 1, units: "m" },
-  tokenVision: false,
-  fogExploration: false
-};
+// Foundry 14: o fundo da cena vive em levels[0].background.src; o campo
+// background:{src} legado é mantido para compatibilidade. Na v0.1.3 a
+// cena nascia sem fundo (só o campo legado, ignorado pela v14) — por
+// isso criarCenaRagnarok repara uma cena existente sem fundo no level
+// em vez de criar outra.
+export const RAGNAROK_BG = "systems/berserkr/assets/ragnarok-tabuleiro-colorido.jpg";
+
+/** Dados puros da cena do Ragnarök (exportado para teste headless). */
+export function dadosCenaRagnarok() {
+  return {
+    name: "Ragnarök",
+    background: { src: RAGNAROK_BG },
+    levels: [{
+      name: "Ragnarök",
+      background: { src: RAGNAROK_BG },
+      elevation: { bottom: 0, top: 4 }
+    }],
+    width: 1178,
+    height: 832,
+    padding: 0,
+    backgroundColor: "#082224",
+    grid: { type: 0, size: 100, distance: 1, units: "m" },
+    tokenVision: false,
+    fogExploration: false,
+    flags: { berserkr: { cenaRagnarok: true } }
+  };
+}
+
+export const CENA_RAGNAROK = dadosCenaRagnarok();
 
 export async function criarCenaRagnarok() {
+  const dados = dadosCenaRagnarok();
+  // levels pode vir como array ou coleção embutida (.contents) na v14.
+  const niveisDe = (s) => s.levels?.contents ?? s.levels ?? [];
+  const fundoLevel = (s) => niveisDe(s)[0]?.background?.src;
   const existente = game.scenes?.find((s) =>
-    s.background?.src === CENA_RAGNAROK.background.src);
+    s.getFlag?.("berserkr", "cenaRagnarok") === true
+    || s.background?.src === RAGNAROK_BG
+    || fundoLevel(s) === RAGNAROK_BG
+    || s.name === dados.name);
   if (existente) {
-    ui.notifications.info(game.i18n.localize("BERSERKR.CenaRagnarokExiste"));
+    if (fundoLevel(existente) === RAGNAROK_BG) {
+      ui.notifications.info(game.i18n.localize("BERSERKR.CenaRagnarokExiste"));
+      return existente;
+    }
+    // Cena vazia da v0.1.3 (flag/nome/fundo legado, sem fundo no level):
+    // repara no lugar, sem duplicar cena nem level (reaproveita o _id).
+    const levelAtual = niveisDe(existente)[0];
+    const level = { ...dados.levels[0] };
+    if (levelAtual?._id ?? levelAtual?.id) level._id = levelAtual._id ?? levelAtual.id;
+    await existente.update({
+      background: dados.background,
+      levels: [level],
+      "flags.berserkr.cenaRagnarok": true
+    });
+    const chave = "BERSERKR.CenaRagnarokReparada";
+    const msg = game.i18n.localize(chave);
+    ui.notifications.info(msg === chave
+      ? "Cena do Ragnarök reparada: fundo do tabuleiro aplicado."
+      : msg);
     return existente;
   }
-  const cena = await Scene.create(foundry.utils.deepClone(CENA_RAGNAROK));
+  const cena = await Scene.create(dados);
   ui.notifications.info(game.i18n.localize("BERSERKR.CenaRagnarokCriada"));
   return cena;
 }

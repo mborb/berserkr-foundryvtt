@@ -1,0 +1,11 @@
+Berserkr Runes
+Copyright 2026 Marcelo Augusto Borba
+
+Licensed under the SIL Open Font License, Version 1.1.
+Full text: https://openfontlicense.org/open-font-license-official-text/
+
+Original display typeface drawn programmatically for the berserkr-foundryvtt
+project. Not derived from, and not a copy of, any existing typeface.
+You may use, embed, redistribute and modify this font under the OFL 1.1,
+provided the copyright and license notices are kept and the font is not
+sold by itself.
